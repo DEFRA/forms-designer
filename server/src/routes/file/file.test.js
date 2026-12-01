@@ -285,6 +285,26 @@ describe('File routes', () => {
       )
     })
 
+    test('should return not found for a reference number from a submission after the retrieval ID release date', async () => {
+      jest.mocked(getSubmissionRecordByReferenceNumber).mockResolvedValueOnce({
+        ...submissionRecord,
+        meta: {
+          ...submissionRecord.meta,
+          timestamp: new Date('2026-06-02T00:00:00.000Z')
+        }
+      })
+
+      const options = {
+        method: 'GET',
+        url: filesDownloadUrl,
+        auth
+      }
+
+      const result = await renderResponse(server, options)
+
+      expect(result.response.statusCode).toBe(StatusCodes.NOT_FOUND)
+    })
+
     test('should redirect to the email entry page when not stored in state', async () => {
       jest
         .mocked(getSubmissionRecordByReferenceNumber)

@@ -68,6 +68,7 @@ export interface Config {
   frameAncestors: string
   feedbackRetentionPeriodInMonths: number
   submissionsRetentionPeriodInMonths: number
+  retrievalIdReleaseDate: Date
 }
 
 // Define config schema
@@ -188,7 +189,8 @@ const schema = joi.object<Config>({
   ordnanceSurveyApiSecret: joi.string().required(),
   frameAncestors: joi.string().optional(),
   feedbackRetentionPeriodInMonths: joi.number().required(),
-  submissionsRetentionPeriodInMonths: joi.number().required()
+  submissionsRetentionPeriodInMonths: joi.number().required(),
+  retrievalIdReleaseDate: joi.date().required()
 })
 
 // Validate config
@@ -251,7 +253,8 @@ const result = schema.validate(
     feedbackRetentionPeriodInMonths:
       process.env.FEEDBACK_RETENTION_PERIOD_IN_MONTHS,
     submissionsRetentionPeriodInMonths:
-      process.env.SUBMISSIONS_RETENTION_PERIOD_IN_MONTHS
+      process.env.SUBMISSIONS_RETENTION_PERIOD_IN_MONTHS,
+    retrievalIdReleaseDate: process.env.RETRIEVAL_ID_RELEASE_DATE
   },
   { abortEarly: false }
 )

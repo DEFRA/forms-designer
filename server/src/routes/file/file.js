@@ -267,6 +267,14 @@ export default [
             token
           )
 
+      // Submissions done after the release of the publicRetrievalId feature should not be accessed via reference number
+      const { retrievalIdReleaseDate } = config
+      if (!isRetrievalId && record.meta.timestamp > retrievalIdReleaseDate) {
+        return Boom.notFound(
+          `No submission found for reference number ${referenceNumberOrRetrievalId}`
+        )
+      }
+
       const referenceNumber = record.meta.referenceNumber
       const files = record.data.files
       const fileKeys = Object.keys(files)
