@@ -364,7 +364,8 @@ describe('Submission routes', () => {
         }
       },
       recordCreatedAt: new Date('2026-07-24T11:55:07.210Z'),
-      expireAt: new Date('2027-04-24T11:55:07.210Z')
+      expireAt: new Date('2027-04-24T11:55:07.210Z'),
+      publicRetrievalId: 'c9be5643-c864-4577-9f26-2f6a8d2f0f06'
     }
 
     /**
