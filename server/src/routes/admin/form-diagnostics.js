@@ -64,7 +64,7 @@ export default [
     options: {
       auth: {
         mode: 'required',
-        access: { entity: 'user', scope: [`+${Scopes.RegenerateMetrics}`] }
+        access: { entity: 'user', scope: [`+${Scopes.FormsInspect}`] }
       }
     }
   })
