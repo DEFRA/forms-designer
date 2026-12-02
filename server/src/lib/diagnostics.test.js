@@ -18,9 +18,9 @@ describe('diagnostics', () => {
       const body = {
         totalRows: 10,
         failedRows: 2,
-        missingFormVersion: 3,
-        missingFormDefinitionLiveVersion: 1,
-        missingFormDefinitionDraftVersion: 0
+        missingFormVersion: true,
+        missingFormDefinitionLiveVersion: true,
+        missingFormDefinitionDraftVersion: false
       }
 
       jest.mocked(postJson).mockResolvedValueOnce({

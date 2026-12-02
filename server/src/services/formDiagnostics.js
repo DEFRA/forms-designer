@@ -19,8 +19,19 @@ export async function generateDiagnosticsForAllForms(token) {
 
       try {
         const result = await generateFormDiagnostics(metadata.id, token)
+        const missingTextLines = []
+        if (result.missingFormVersion) {
+          missingTextLines.push('missing form version in submission')
+        }
+        if (result.missingFormDefinitionLiveVersion) {
+          missingTextLines.push('missing live form definition version')
+        }
+        if (result.missingFormDefinitionDraftVersion) {
+          missingTextLines.push('missing draft form definition version')
+        }
+        const missingText = missingTextLines.join(', ')
         logger.info(
-          `Finished diagnostics for form ${label}: ${result.totalRows} rows, ${result.failedRows} failed, ${result.missingFormVersion} missing form version, ${result.missingFormDefinitionLiveVersion} missing live form definition version, ${result.missingFormDefinitionDraftVersion} missing draft form definition version`
+          `Finished diagnostics for form ${label}: ${result.totalRows} rows, ${result.failedRows} failed, ${missingText}`
         )
         return result
       } catch (err) {

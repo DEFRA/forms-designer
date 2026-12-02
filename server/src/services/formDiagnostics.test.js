@@ -20,9 +20,9 @@ function buildResult(overrides = {}) {
   return {
     totalRows: 10,
     failedRows: 0,
-    missingFormVersion: 0,
-    missingFormDefinitionLiveVersion: 0,
-    missingFormDefinitionDraftVersion: 0,
+    missingFormVersion: false,
+    missingFormDefinitionLiveVersion: false,
+    missingFormDefinitionDraftVersion: false,
     ...overrides
   }
 }
@@ -47,9 +47,9 @@ describe('formDiagnostics', () => {
         .mockResolvedValueOnce(
           buildResult({
             totalRows: 7,
-            missingFormVersion: 2,
-            missingFormDefinitionLiveVersion: 1,
-            missingFormDefinitionDraftVersion: 1
+            missingFormVersion: true,
+            missingFormDefinitionLiveVersion: true,
+            missingFormDefinitionDraftVersion: true
           })
         )
 
@@ -65,8 +65,8 @@ describe('formDiagnostics', () => {
         'Generating diagnostics for 2 forms',
         'Generating diagnostics for form form-a (id-a)',
         'Generating diagnostics for form form-b (id-b)',
-        'Finished diagnostics for form form-a (id-a): 5 rows, 0 failed, 0 missing form version, 0 missing live form definition version, 0 missing draft form definition version',
-        'Finished diagnostics for form form-b (id-b): 7 rows, 0 failed, 2 missing form version, 1 missing live form definition version, 1 missing draft form definition version',
+        'Finished diagnostics for form form-a (id-a): 5 rows, 0 failed, ',
+        'Finished diagnostics for form form-b (id-b): 7 rows, 0 failed, missing form version in submission, missing live form definition version, missing draft form definition version',
         'Finished diagnostics for 2 forms (2 succeeded, 0 failed)'
       ])
       expect(logger.error).not.toHaveBeenCalled()

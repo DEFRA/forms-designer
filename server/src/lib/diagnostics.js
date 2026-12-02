@@ -6,9 +6,9 @@ import { getHeaders } from '~/src/lib/utils.js'
  * @typedef {object} SubmissionsDiagnosticsResult
  * @property {number} totalRows - the number of rows processed
  * @property {number} failedRows - the number of rows that failed
- * @property {number} missingFormVersion - the number of rows with a missing form version
- * @property {number} missingFormDefinitionLiveVersion - 1 if the live form definition has no form version, otherwise 0
- * @property {number} missingFormDefinitionDraftVersion - 1 if the draft form definition has no form version, otherwise 0
+ * @property {boolean} missingFormVersion - whether the form has a missing form version
+ * @property {boolean} missingFormDefinitionLiveVersion - whether the live form definition has no form version
+ * @property {boolean} missingFormDefinitionDraftVersion - whether the draft form definition has no form version
  */
 
 const diagnosticsEndpoint = new URL('/diagnostics/', config.submissionUrl)
