@@ -16,9 +16,7 @@ describe('diagnostics', () => {
     test('should POST to the submission service diagnostics endpoint and return the body', async () => {
       /** @type {SubmissionsDiagnosticsResult} */
       const body = {
-        totalRows: 10,
-        failedRows: 2,
-        missingFormVersion: true,
+        missingFormVersionInSubmission: 5,
         missingFormDefinitionLiveVersion: true,
         missingFormDefinitionDraftVersion: false
       }

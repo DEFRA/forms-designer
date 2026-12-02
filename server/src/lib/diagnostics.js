@@ -4,9 +4,7 @@ import { getHeaders } from '~/src/lib/utils.js'
 
 /**
  * @typedef {object} SubmissionsDiagnosticsResult
- * @property {number} totalRows - the number of rows processed
- * @property {number} failedRows - the number of rows that failed
- * @property {boolean} missingFormVersion - whether the form has a missing form version
+ * @property {number} missingFormVersionInSubmission - the number of submissions that have a missing form version
  * @property {boolean} missingFormDefinitionLiveVersion - whether the live form definition has no form version
  * @property {boolean} missingFormDefinitionDraftVersion - whether the draft form definition has no form version
  */

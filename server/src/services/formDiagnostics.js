@@ -20,8 +20,10 @@ export async function generateDiagnosticsForAllForms(token) {
       try {
         const result = await generateFormDiagnostics(metadata.id, token)
         const missingTextLines = []
-        if (result.missingFormVersion) {
-          missingTextLines.push('missing form version in submission')
+        if (result.missingFormVersionInSubmission > 0) {
+          missingTextLines.push(
+            `${result.missingFormVersionInSubmission} missing form version in submission`
+          )
         }
         if (result.missingFormDefinitionLiveVersion) {
           missingTextLines.push('missing live form definition version')
@@ -29,10 +31,11 @@ export async function generateDiagnosticsForAllForms(token) {
         if (result.missingFormDefinitionDraftVersion) {
           missingTextLines.push('missing draft form definition version')
         }
-        const missingText = missingTextLines.join(', ')
-        logger.info(
-          `Finished diagnostics for form ${label}: ${result.totalRows} rows, ${result.failedRows} failed, ${missingText}`
-        )
+        const detailText =
+          missingTextLines.length > 0
+            ? missingTextLines.join(', ')
+            : 'No issues found'
+        logger.info(`Finished diagnostics for form ${label}: ${detailText}`)
         return result
       } catch (err) {
         logger.error(
@@ -45,7 +48,11 @@ export async function generateDiagnosticsForAllForms(token) {
   )
 
   const failed = results.filter(
-    (r) => r.status === 'rejected' || r.value.failedRows > 0
+    (r) =>
+      r.status === 'rejected' ||
+      r.value.missingFormVersionInSubmission > 0 ||
+      r.value.missingFormDefinitionLiveVersion ||
+      r.value.missingFormDefinitionDraftVersion
   ).length
   logger.info(
     `Finished diagnostics for ${allForms.length} forms (${allForms.length - failed} succeeded, ${failed} failed)`

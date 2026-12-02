@@ -18,9 +18,7 @@ jest.mock('~/src/lib/forms.js')
  */
 function buildResult(overrides = {}) {
   return {
-    totalRows: 10,
-    failedRows: 0,
-    missingFormVersion: false,
+    missingFormVersionInSubmission: 0,
     missingFormDefinitionLiveVersion: false,
     missingFormDefinitionDraftVersion: false,
     ...overrides
@@ -43,11 +41,10 @@ describe('formDiagnostics', () => {
       jest.mocked(forms.listAll).mockResolvedValue([formA, formB])
       jest
         .mocked(generateFormDiagnostics)
-        .mockResolvedValueOnce(buildResult({ totalRows: 5 }))
+        .mockResolvedValueOnce(buildResult())
         .mockResolvedValueOnce(
           buildResult({
-            totalRows: 7,
-            missingFormVersion: true,
+            missingFormVersionInSubmission: 2,
             missingFormDefinitionLiveVersion: true,
             missingFormDefinitionDraftVersion: true
           })
@@ -65,9 +62,9 @@ describe('formDiagnostics', () => {
         'Generating diagnostics for 2 forms',
         'Generating diagnostics for form form-a (id-a)',
         'Generating diagnostics for form form-b (id-b)',
-        'Finished diagnostics for form form-a (id-a): 5 rows, 0 failed, ',
-        'Finished diagnostics for form form-b (id-b): 7 rows, 0 failed, missing form version in submission, missing live form definition version, missing draft form definition version',
-        'Finished diagnostics for 2 forms (2 succeeded, 0 failed)'
+        'Finished diagnostics for form form-a (id-a): No issues found',
+        'Finished diagnostics for form form-b (id-b): 2 missing form version in submission, missing live form definition version, missing draft form definition version',
+        'Finished diagnostics for 2 forms (1 succeeded, 1 failed)'
       ])
       expect(logger.error).not.toHaveBeenCalled()
     })
@@ -96,11 +93,30 @@ describe('formDiagnostics', () => {
       await promise
     })
 
-    it('counts forms with failed rows as failed in the summary', async () => {
+    it('counts forms with submissions missing a version as failed in the summary', async () => {
       jest.mocked(forms.listAll).mockResolvedValue([formA, formB])
       jest
         .mocked(generateFormDiagnostics)
-        .mockResolvedValueOnce(buildResult({ failedRows: 3 }))
+        .mockResolvedValueOnce(
+          buildResult({ missingFormVersionInSubmission: 3 })
+        )
+        .mockResolvedValueOnce(buildResult())
+
+      await generateDiagnosticsForAllForms(token)
+
+      expect(logger.info).toHaveBeenLastCalledWith(
+        'Finished diagnostics for 2 forms (1 succeeded, 1 failed)'
+      )
+    })
+
+    it.each([
+      'missingFormDefinitionLiveVersion',
+      'missingFormDefinitionDraftVersion'
+    ])('counts a form with %s as failed in the summary', async (flag) => {
+      jest.mocked(forms.listAll).mockResolvedValue([formA, formB])
+      jest
+        .mocked(generateFormDiagnostics)
+        .mockResolvedValueOnce(buildResult({ [flag]: true }))
         .mockResolvedValueOnce(buildResult())
 
       await generateDiagnosticsForAllForms(token)
@@ -118,7 +134,9 @@ describe('formDiagnostics', () => {
         .mocked(generateFormDiagnostics)
         .mockResolvedValueOnce(buildResult())
         .mockRejectedValueOnce(error)
-        .mockResolvedValueOnce(buildResult({ failedRows: 1 }))
+        .mockResolvedValueOnce(
+          buildResult({ missingFormVersionInSubmission: 1 })
+        )
 
       await expect(
         generateDiagnosticsForAllForms(token)
