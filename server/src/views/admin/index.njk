@@ -113,12 +113,19 @@
       </ul>
     {% endif %}
 
-    {% if supports.formMetricsRegen %}
+    {% if supports.formMetricsRegen or supports.formDiagnostics %}
       <h2 class="govuk-heading-m">System tools</h2>
       <ul class="govuk-list">
+        {% if supports.formMetricsRegen %}
           <li>
             <a href="/admin/form-metrics-regenerate" class="govuk-link govuk-link--no-visited-state">Regenerate all form metrics</a>
           </li>
+        {% endif %}
+        {% if supports.formDiagnostics %}
+          <li>
+            <a href="/admin/form-diagnostics" class="govuk-link govuk-link--no-visited-state">Generate form diagnostics</a>
+          </li>
+          {% endif %}
       </ul>
     {% endif %}
 

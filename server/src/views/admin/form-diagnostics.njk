@@ -1,0 +1,38 @@
+{% extends "layouts/page.njk" %}
+
+{% from "page-body/macro.njk" import appPageBody %}
+{% from "govuk/components/button/macro.njk" import govukButton %}
+{% from "govuk/components/warning-text/macro.njk" import govukWarningText %}
+
+{% set mainClasses = "govuk-main-wrapper--masthead" %}
+
+{% block content %}
+  {% call appPageBody({
+    heading: pageHeading,
+    caption: caption,
+    useNewMasthead: true,
+    classes: "govuk-grid-column-full",
+    backLink: backLink
+  }) %}
+
+    <form method="post" action="#">
+      <h2 class="govuk-heading-l">Form diagnostics</h2>
+      <p class="govuk-body">This will generate diagnostic logs in forms-submission-api for all forms.</p>
+
+      {{ govukWarningText({
+        text: "This operation may slow down the forms-submission-api temporarily.",
+        iconFallbackText: "Warning"
+      }) }}
+
+      {{ govukButton({
+        text: 'Generate diagnostics',
+        classes: 'govuk-button--warning'
+      }) }}
+    </form>
+
+  {% endcall %}
+  {% endblock %}
+
+  {% block mainEnd %}
+    {{ super() }}
+  {% endblock %}

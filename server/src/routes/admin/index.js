@@ -21,6 +21,7 @@ import {
   publishPlatformCsatExcelRequestedEvent
 } from '~/src/messaging/publish.js'
 import adminDeadLetterQueuesRoutes from '~/src/routes/admin/dead-letter-queues.js'
+import adminFormDiagnosticsRoutes from '~/src/routes/admin/form-diagnostics.js'
 import adminFormInspectRoutes from '~/src/routes/admin/form-inspect.js'
 import adminFormMetricsRoutes from '~/src/routes/admin/form-metrics.js'
 import adminResetSaveAndExitRoutes from '~/src/routes/admin/reset-save-and-exit.js'
@@ -90,7 +91,8 @@ export default [
           deadLetterQueues: scopes.includes(Scopes.DeadLetterQueues),
           formInspect: scopes.includes(Scopes.FormsInspect),
           formMetrics: scopes.includes(Scopes.FormsReport),
-          formMetricsRegen: scopes.includes(Scopes.RegenerateMetrics)
+          formMetricsRegen: scopes.includes(Scopes.RegenerateMetrics),
+          formDiagnostics: scopes.includes(Scopes.FormsInspect)
         }
       })
     },
@@ -173,7 +175,8 @@ export default [
   ...adminResetSaveAndExitRoutes,
   ...adminDeadLetterQueuesRoutes,
   ...adminFormInspectRoutes,
-  ...adminFormMetricsRoutes
+  ...adminFormMetricsRoutes,
+  ...adminFormDiagnosticsRoutes
 ]
 
 /**
