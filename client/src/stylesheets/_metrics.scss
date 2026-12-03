@@ -2,7 +2,7 @@
 
 // Metric tiles - consistent height and spacing
 .app-dashboard-caption {
-  color: #505a5f;
+  color: govuk-colour("dark-grey");
   margin-bottom: 24px;
 }
 
@@ -13,7 +13,7 @@
 }
 
 .app-metric-tile {
-  background-color: #f3f2f1;
+  background-color: govuk-colour("light-grey");
   padding: 24px;
   margin-bottom: 1rem;
   min-height: 180px;
@@ -39,7 +39,7 @@
   font-weight: 700;
   line-height: 1.1;
   margin-bottom: 0;
-  color: #0b0c0c;
+  color: govuk-colour("black");
 }
 
 @media (min-width: 40.0625em) {
@@ -54,7 +54,7 @@
   font-weight: 600;
   line-height: 1.25;
   margin-bottom: 12px;
-  color: #0b0c0c;
+  color: govuk-colour("black");
 }
 
 // Tag styles with arrow icons
@@ -109,7 +109,7 @@
 
 // Metric captions - short insights
 .app-metric-caption {
-  color: #505a5f;
+  color: govuk-colour("dark-grey");
   margin-top: 0;
   margin-bottom: 0;
 }
@@ -120,4 +120,29 @@
   font-weight: bold;
   line-height: 1;
   color: inherit;
+}
+
+// Accessible metric tooltips
+.app-metric-tooltip {
+  max-width: 100%;
+}
+
+.app-metric-tooltip .tooltiptext {
+  font-weight: 400;
+  user-select: text;
+  pointer-events: auto;
+}
+
+.app-metric-tooltip:focus-visible {
+  outline: 3px solid transparent;
+  background-color: govuk-colour("yellow");
+  box-shadow:
+    0 -2px govuk-colour("yellow"),
+    0 4px govuk-colour("black");
+  border-bottom-color: transparent;
+}
+
+.app-metric-tooltip .tooltiptext.app-metric-tooltip__tip--visible {
+  visibility: visible;
+  opacity: 1;
 }
