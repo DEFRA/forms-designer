@@ -1,15 +1,17 @@
+@use "../govuk-frontend" as *;
+
 .tooltip {
   position: relative;
   display: inline-block;
-  border-bottom: 2px dotted #1d70b8;
+  border-bottom: 2px dotted govuk-colour("blue");
   cursor: help;
 }
 
 .tooltip .tooltiptext {
   visibility: hidden;
   width: 280px;
-  background-color: #ffffff;
-  color: #000000;
+  background-color: govuk-colour("white");
+  color: govuk-colour("black");
   text-align: left;
   padding: 12px 16px;
   border-radius: 0;
@@ -18,7 +20,7 @@
   line-height: 1.5;
   font-weight: 400;
   box-shadow: 0 2px 8px rgba(0, 0, 0, 0.15);
-  border: 2px solid #1d70b8;
+  border: 2px solid govuk-colour("blue");
   position: absolute;
   z-index: 1000;
   bottom: 140%;
@@ -42,13 +44,13 @@
   margin-left: -8px; /* Increased from -6px to center the larger arrow */
   border-width: 8px; /* Increased from 6px to make arrow bigger */
   border-style: solid;
-  border-color: #1d70b8 transparent transparent;
+  border-color: govuk-colour("blue") transparent transparent;
 }
 
 .tooltip:focus {
-  background-color: #ffdd00;
-  color: #0b0c0c;
-  border-bottom: 3px solid #0b0c0c;
+  background-color: govuk-colour("yellow");
+  color: govuk-colour("black");
+  border-bottom: 3px solid govuk-colour("black");
   outline: none;
   box-shadow: none;
 }
