@@ -17,7 +17,7 @@ import { format } from '~/src/models/forms/history-date-utils.js'
  * @param {Context} context
  */
 function processFileUploadComponent(component, field, context) {
-  const { submission, translator, referenceNumber } = context
+  const { submission, translator } = context
 
   if (component.name in submission.data.files) {
     const files = submission.data.files[component.name]
@@ -29,7 +29,7 @@ function processFileUploadComponent(component, field, context) {
       )
       const actions = [
         {
-          href: `/files-download/${referenceNumber}`,
+          href: `/files-download/${submission.publicRetrievalId}`,
           text: 'Download files',
           visuallyHiddenText: 'Download files'
         }
