@@ -9,6 +9,7 @@ import { logger } from '~/src/common/helpers/logging/logger.js'
 import config from '~/src/config.js'
 import { checkFileStatus, createFileLink } from '~/src/lib/file.js'
 import { getFormDefinitionForSubmission } from '~/src/lib/forms.js'
+import { redirectWithErrors } from '~/src/lib/redirect-helper.js'
 import {
   publishFormFileDownloadFailureEvent,
   publishFormFileDownloadSuccessEvent
@@ -19,7 +20,6 @@ import {
   getBrowserSafeDownloadUrl
 } from '~/src/models/file/download-complete.js'
 import * as file from '~/src/models/file/file.js'
-import { redirectWithErrors } from '~/src/routes/forms/create.js'
 import {
   getSubmissionRecordByReferenceNumber,
   getSubmissionRecordByRetrievalId
@@ -233,7 +233,6 @@ export default [
             request,
             h,
             err,
-            false,
             sessionNames.validationFailure.fileDownload
           )
         }

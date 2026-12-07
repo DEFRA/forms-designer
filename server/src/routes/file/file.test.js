@@ -469,6 +469,23 @@ describe('File routes', () => {
       expect(result.response.statusCode).toBe(StatusCodes.SEE_OTHER)
     })
 
+    test('should keep the download all files query when redirecting back with a blank email error', async () => {
+      const { publicRetrievalId } = submissionRecord
+      const urlWithQuery = `${fileDownloadUrl}?referenceNumberOrRetrievalId=${publicRetrievalId}`
+
+      const options = {
+        method: 'post',
+        url: urlWithQuery,
+        auth,
+        payload: { email: '' }
+      }
+
+      const { response } = await renderResponse(server, options)
+
+      expect(response.statusCode).toBe(StatusCodes.SEE_OTHER)
+      expect(response.headers.location).toBe(urlWithQuery)
+    })
+
     test('should show unauthorized page when user is unauthorized', async () => {
       const options = {
         method: 'post',
