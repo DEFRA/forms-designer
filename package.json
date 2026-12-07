@@ -206,6 +206,7 @@
   },
   "allowScripts": {
     "@defra/forms-engine-plugin": true,
+    "@defra/forms-model": true,
     "@defra/hapi-tracing": true,
     "@parcel/watcher": true,
     "core-js": true,
