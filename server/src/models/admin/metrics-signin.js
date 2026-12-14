@@ -20,6 +20,8 @@ import {
 } from '~/src/models/admin/metrics-constants.js'
 import { createTile } from '~/src/models/admin/metrics-helper.js'
 
+const INVERT_COLOURS = { invertColours: true }
+
 /**
  * @param {FunctionalAreaTotalsMetric} totals
  * @param {{ last7Days: PeriodName, last30Days: PeriodName, allTime: PeriodName }} tilePeriodNames
@@ -104,17 +106,13 @@ export function mapSigninTiles(
         TOO_MANY_CODE_REQUESTS_TITLE,
         SigninMetricName.TooManyCodeRequests,
         commonParams,
-        {
-          invertColours: true
-        }
+        INVERT_COLOURS
       ),
       [SigninMetricName.IncorrectCodeEntered]: createTile(
         INCORRECT_CODE_ENTERED_TITLE,
         SigninMetricName.IncorrectCodeEntered,
         commonParams,
-        {
-          invertColours: true
-        }
+        INVERT_COLOURS
       ),
       [SigninMetricName.AccountDeletion]: createTile(
         ACCOUNT_DELETIONS_TITLE,
