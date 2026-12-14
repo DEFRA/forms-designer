@@ -141,7 +141,10 @@ describe('metrics models', () => {
         prevYear: {}
       })
 
-      const model = metricsSignInViewModel(totals)
+      const model =
+        /** @type {NonNullable<ReturnType<typeof metricsSignInViewModel>>} */ (
+          metricsSignInViewModel(totals)
+        )
       const { last7Days, last30Days, allTime } = model.overviewMetrics
 
       expect(last7Days.tiles).toMatchObject({
@@ -192,7 +195,10 @@ describe('metrics models', () => {
         prevYear: {}
       })
 
-      const model = metricsSignInViewModel(totals)
+      const model =
+        /** @type {NonNullable<ReturnType<typeof metricsSignInViewModel>>} */ (
+          metricsSignInViewModel(totals)
+        )
       const { tiles } = model.overviewMetrics.last7Days
 
       expect(tiles[SigninMetricName.AccountRecoveryJourney]).toMatchObject({
