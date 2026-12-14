@@ -3,6 +3,8 @@ import { format, startOfDay, subDays } from 'date-fns'
 
 import {
   ACCOUNT_DELETIONS_TITLE,
+  ACCOUNT_RECOVERY_DETAILS_NOT_MATCHED_TITLE,
+  ACCOUNT_RECOVERY_JOURNEYS_TITLE,
   ALL_TIME_TEXT,
   EMAIL_ADDRESS_UPDATES_TITLE,
   FULL_DATE_MASK,
@@ -127,6 +129,16 @@ export function mapSigninTiles(
       [SigninMetricName.PhoneNumberUpdate]: createTile(
         PHONE_NUMBER_UPDATES_TITLE,
         SigninMetricName.PhoneNumberUpdate,
+        commonParams
+      ),
+      [SigninMetricName.AccountRecoveryJourney]: createTile(
+        ACCOUNT_RECOVERY_JOURNEYS_TITLE,
+        SigninMetricName.AccountRecoveryJourney,
+        commonParams
+      ),
+      [SigninMetricName.AccountRecoveryDetailsNotMatched]: createTile(
+        ACCOUNT_RECOVERY_DETAILS_NOT_MATCHED_TITLE,
+        SigninMetricName.AccountRecoveryDetailsNotMatched,
         commonParams
       )
     }

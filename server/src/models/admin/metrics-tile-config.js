@@ -240,6 +240,32 @@ export const MetricsTileConfig =
         grouped: false
       }
     },
+    [SigninMetricName.AccountRecoveryJourney]: {
+      noun: 'journey',
+      verb: '',
+      tooltip: {
+        id: 'account-recovery-journeys-tooltip',
+        text: 'Total number of forgotten details journeys (end to end).'
+      },
+      drillDown: {
+        displayName: '',
+        enabled: false,
+        grouped: false
+      }
+    },
+    [SigninMetricName.AccountRecoveryDetailsNotMatched]: {
+      noun: 'match failure',
+      verb: '',
+      tooltip: {
+        id: 'account-recovery-details-not-matched-tooltip',
+        text: 'Total number of instances where the account recovery details did not match.'
+      },
+      drillDown: {
+        displayName: '',
+        enabled: false,
+        grouped: false
+      }
+    },
 
     // Copy answers tiles
     [CopyAnswersMetricName.CopyAnswersForm]: {
