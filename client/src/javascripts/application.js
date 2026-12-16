@@ -1,5 +1,6 @@
 /* istanbul ignore file */
 import * as MOJ from '@ministryofjustice/frontend'
+import { WarnOnUnsavedChanges } from '@x-govuk/govuk-prototype-components'
 import {
   Accordion,
   Button,
@@ -39,6 +40,13 @@ MOJ.initAll()
 
 // Adds a filter box to long condition answer-option lists (no-op elsewhere).
 initConditionOptionsFilters()
+
+// Adds extra JS from govuk-prototype-components
+document
+  .querySelectorAll('[data-module="warn-on-unsaved-changes"]')
+  .forEach(($form) => {
+    new WarnOnUnsavedChanges(/** @type {HTMLElement} */ ($form)).init()
+  })
 
 const jsElem = /** @type { HTMLInputElement | null } */ (
   document.getElementById('jsEnabled')
