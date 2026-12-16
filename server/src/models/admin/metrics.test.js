@@ -3,7 +3,8 @@ import {
   FormMetricName,
   FormMetricType,
   FormStatus,
-  FunctionalAreaType
+  FunctionalAreaType,
+  SigninMetricName
 } from '@defra/forms-model'
 
 import { getFunctionalAreaMetrics } from '~/src/lib/metrics.js'
@@ -14,6 +15,7 @@ import {
   metricsComponentUsageViewModel,
   metricsCopyAnswersViewModel,
   metricsFormActivityViewModel,
+  metricsSignInViewModel,
   sortMetricRows
 } from '~/src/models/admin/metrics.js'
 
@@ -110,6 +112,104 @@ describe('metrics models', () => {
             classes: 'govuk-grid-column-one-half'
           }
         }
+      })
+    })
+  })
+
+  describe('metricsSignInViewModel', () => {
+    it('should map account recovery tiles for each period', () => {
+      const totals = /** @type {FunctionalAreaTotalsMetric} */ ({
+        updatedAt: new Date('2026-01-15T12:00:00.000Z'),
+        earliestDate: new Date('2025-12-01T00:00:00.000Z'),
+        last7Days: {
+          [SigninMetricName.AccountRecoveryJourney]: { count: 6 },
+          [SigninMetricName.AccountRecoveryDetailsNotMatched]: { count: 3 }
+        },
+        prev7Days: {
+          [SigninMetricName.AccountRecoveryJourney]: { count: 3 },
+          [SigninMetricName.AccountRecoveryDetailsNotMatched]: { count: 3 }
+        },
+        last30Days: {
+          [SigninMetricName.AccountRecoveryJourney]: { count: 20 },
+          [SigninMetricName.AccountRecoveryDetailsNotMatched]: { count: 8 }
+        },
+        prev30Days: {},
+        allTime: {
+          [SigninMetricName.AccountRecoveryJourney]: { count: 50 },
+          [SigninMetricName.AccountRecoveryDetailsNotMatched]: { count: 12 }
+        },
+        prevYear: {}
+      })
+
+      const model =
+        /** @type {NonNullable<ReturnType<typeof metricsSignInViewModel>>} */ (
+          metricsSignInViewModel(totals)
+        )
+      const { last7Days, last30Days, allTime } = model.overviewMetrics
+
+      expect(last7Days.tiles).toMatchObject({
+        [SigninMetricName.AccountRecoveryJourney]: {
+          title: 'Account recovery journeys',
+          count: 6,
+          changeValue: 3,
+          changePercentage: 100,
+          classes: 'govuk-grid-column-one-half',
+          tooltip: {
+            id: 'account-recovery-journeys-tooltip',
+            text: 'Total number of forgotten details journeys (end to end).'
+          }
+        },
+        [SigninMetricName.AccountRecoveryDetailsNotMatched]: {
+          title: 'Account details did not match',
+          count: 3,
+          changeValue: 0,
+          classes: 'govuk-grid-column-one-half',
+          tooltip: {
+            id: 'account-recovery-details-not-matched-tooltip',
+            text: 'Total number of instances where the account recovery details did not match.'
+          }
+        }
+      })
+      expect(
+        last30Days.tiles[SigninMetricName.AccountRecoveryJourney]
+      ).toMatchObject({ count: 20 })
+      expect(
+        last30Days.tiles[SigninMetricName.AccountRecoveryDetailsNotMatched]
+      ).toMatchObject({ count: 8 })
+      expect(
+        allTime.tiles[SigninMetricName.AccountRecoveryJourney]
+      ).toMatchObject({ count: 50 })
+      expect(
+        allTime.tiles[SigninMetricName.AccountRecoveryDetailsNotMatched]
+      ).toMatchObject({ count: 12 })
+    })
+
+    it('should default account recovery tiles to zero when there are no counts', () => {
+      const totals = /** @type {FunctionalAreaTotalsMetric} */ ({
+        updatedAt: new Date('2026-01-15T12:00:00.000Z'),
+        last7Days: {},
+        prev7Days: {},
+        last30Days: {},
+        prev30Days: {},
+        allTime: {},
+        prevYear: {}
+      })
+
+      const model =
+        /** @type {NonNullable<ReturnType<typeof metricsSignInViewModel>>} */ (
+          metricsSignInViewModel(totals)
+        )
+      const { tiles } = model.overviewMetrics.last7Days
+
+      expect(tiles[SigninMetricName.AccountRecoveryJourney]).toMatchObject({
+        title: 'Account recovery journeys',
+        count: 0
+      })
+      expect(
+        tiles[SigninMetricName.AccountRecoveryDetailsNotMatched]
+      ).toMatchObject({
+        title: 'Account details did not match',
+        count: 0
       })
     })
   })

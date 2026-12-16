@@ -3,6 +3,8 @@ import { format, startOfDay, subDays } from 'date-fns'
 
 import {
   ACCOUNT_DELETIONS_TITLE,
+  ACCOUNT_RECOVERY_DETAILS_NOT_MATCHED_TITLE,
+  ACCOUNT_RECOVERY_JOURNEYS_TITLE,
   ALL_TIME_TEXT,
   EMAIL_ADDRESS_UPDATES_TITLE,
   FULL_DATE_MASK,
@@ -17,6 +19,8 @@ import {
   TOO_MANY_CODE_REQUESTS_TITLE
 } from '~/src/models/admin/metrics-constants.js'
 import { createTile } from '~/src/models/admin/metrics-helper.js'
+
+const INVERT_COLOURS = { invertColours: true }
 
 /**
  * @param {FunctionalAreaTotalsMetric} totals
@@ -102,17 +106,13 @@ export function mapSigninTiles(
         TOO_MANY_CODE_REQUESTS_TITLE,
         SigninMetricName.TooManyCodeRequests,
         commonParams,
-        {
-          invertColours: true
-        }
+        INVERT_COLOURS
       ),
       [SigninMetricName.IncorrectCodeEntered]: createTile(
         INCORRECT_CODE_ENTERED_TITLE,
         SigninMetricName.IncorrectCodeEntered,
         commonParams,
-        {
-          invertColours: true
-        }
+        INVERT_COLOURS
       ),
       [SigninMetricName.AccountDeletion]: createTile(
         ACCOUNT_DELETIONS_TITLE,
@@ -128,6 +128,17 @@ export function mapSigninTiles(
         PHONE_NUMBER_UPDATES_TITLE,
         SigninMetricName.PhoneNumberUpdate,
         commonParams
+      ),
+      [SigninMetricName.AccountRecoveryJourney]: createTile(
+        ACCOUNT_RECOVERY_JOURNEYS_TITLE,
+        SigninMetricName.AccountRecoveryJourney,
+        commonParams
+      ),
+      [SigninMetricName.AccountRecoveryDetailsNotMatched]: createTile(
+        ACCOUNT_RECOVERY_DETAILS_NOT_MATCHED_TITLE,
+        SigninMetricName.AccountRecoveryDetailsNotMatched,
+        commonParams,
+        INVERT_COLOURS
       )
     }
   })

@@ -13,7 +13,9 @@ export const TOO_MANY_CODE_REQUESTS_TITLE = 'Too many code requests'
 export const ACCOUNT_DELETIONS_TITLE = 'Account deletions'
 export const EMAIL_ADDRESS_UPDATES_TITLE = 'Email address updates'
 export const PHONE_NUMBER_UPDATES_TITLE = 'Phone number updates'
-
+export const ACCOUNT_RECOVERY_JOURNEYS_TITLE = 'Account recovery journeys'
+export const ACCOUNT_RECOVERY_DETAILS_NOT_MATCHED_TITLE =
+  'Account details did not match'
 export const COPY_ANSWERS_FORMS_TITLE = 'Forms with copy answers enabled'
 export const COPY_ANSWERS_SUBMISSIONS_TITLE = 'Submissions using copy answers'
 
