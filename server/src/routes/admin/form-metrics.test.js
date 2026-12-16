@@ -334,6 +334,13 @@ describe('Form metrics routes', () => {
           FunctionalAreaType.Signin
         )
         expect(response.result).toContain('Total registrations')
+        expect(response.result).toContain('Recovery')
+        expect(response.result).toContain('Account recovery journeys')
+        expect(response.result).toContain('Account details did not match')
+        expect(response.result).toContain('account-recovery-journeys-tooltip')
+        expect(response.result).toContain(
+          'account-recovery-details-not-matched-tooltip'
+        )
       })
 
       test('should request and render copy-answers metrics', async () => {
