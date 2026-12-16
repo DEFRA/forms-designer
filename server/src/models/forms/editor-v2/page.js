@@ -91,7 +91,7 @@ export function getNextCopyTitle(pageTitle, definition) {
     .map((title) => /\(copy(\d*)\)$/.exec(title))
     .filter((match) => match !== null)
     // "(copy)" counts as copy 0, "(copyN)" as copy N
-    .map((match) => (match[1] ? parseInt(match[1], 10) : 0))
+    .map((match) => (match[1] ? Number.parseInt(match[1], 10) : 0))
   if (existingCopies.length === 0) {
     return `${pageTitle} (copy)`
   }
