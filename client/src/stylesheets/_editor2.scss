@@ -41,6 +41,18 @@
   max-width: none;
 }
 
+.app-heading-with-actions {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: govuk-spacing(3);
+  margin-bottom: govuk-spacing(6);
+
+  .govuk-heading-l {
+    margin-bottom: 0;
+  }
+}
+
 .app-condition-applied {
   background-color: govuk-colour("white");
   border-left: 4px solid #00703c;

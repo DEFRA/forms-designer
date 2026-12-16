@@ -92,12 +92,13 @@ describe('Editor v2 questions routes', () => {
     expect($questionTitles[1]).toHaveTextContent('This is your first question')
     expect($questionTitles[3]).toHaveTextContent('This is your second question')
 
-    expect($actions).toHaveLength(7)
-    expect($actions[2]).toHaveTextContent('Preview page')
-    expect($actions[3]).toHaveTextContent('Add another question')
-    expect($actions[4]).toHaveTextContent('Reorder questions')
-    expect($actions[5]).toHaveTextContent('Save changes')
-    expect($actions[6]).toHaveTextContent('Manage conditions')
+    expect($actions).toHaveLength(8)
+    expect($actions[2]).toHaveTextContent('Copy page')
+    expect($actions[3]).toHaveTextContent('Preview page')
+    expect($actions[4]).toHaveTextContent('Add another question')
+    expect($actions[5]).toHaveTextContent('Reorder questions')
+    expect($actions[6]).toHaveTextContent('Save changes')
+    expect($actions[7]).toHaveTextContent('Manage conditions')
     expect($tabPanels).toHaveLength(1)
     expect($previewPanel?.innerHTML).toContain(
       "setupPageController('p1','661e4ca5039739ef2902b214')"
@@ -367,7 +368,7 @@ describe('Editor v2 questions routes', () => {
       expect.anything(),
       'p1',
       expect.anything(),
-      payload
+      { ...payload, copyPage: false }
     )
   })
 
@@ -446,6 +447,31 @@ describe('Editor v2 questions routes', () => {
     expect(setPageSettings).not.toHaveBeenCalled()
   })
 
+  test('POST - should redirect to copy confirmation when copy page selected', async () => {
+    jest.mocked(forms.get).mockResolvedValueOnce(testFormMetadata)
+    jest
+      .mocked(forms.getDraftFormDefinition)
+      .mockResolvedValueOnce(testFormDefinitionWithTwoQuestions)
+
+    const options = {
+      method: 'post',
+      url: '/library/my-form-slug/editor-v2/page/p1/questions',
+      auth,
+      payload: { ...structuredClone(payload), copyPage: true }
+    }
+
+    const {
+      response: { headers, statusCode }
+    } = await renderResponse(server, options)
+
+    expect(statusCode).toBe(StatusCodes.SEE_OTHER)
+    expect(headers.location).toBe(
+      '/library/my-form-slug/editor-v2/page/p1/copy-confirmation'
+    )
+    expect(setPageSettings).not.toHaveBeenCalled()
+    expect(reorderQuestions).not.toHaveBeenCalled()
+  })
+
   test('POST - should handle reorder save', async () => {
     jest.mocked(forms.get).mockResolvedValueOnce(testFormMetadata)
     jest
@@ -515,7 +541,8 @@ describe('Editor v2 questions routes', () => {
       {
         ...payload,
         pageHeading: 'Page heading when reordering',
-        itemOrder: ['q1', 'q2', 'q3', 'q4']
+        itemOrder: ['q1', 'q2', 'q3', 'q4'],
+        copyPage: false
       }
     )
     expect(reorderQuestions).toHaveBeenCalledWith(

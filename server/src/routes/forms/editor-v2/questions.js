@@ -93,6 +93,7 @@ export const schema = Joi.object().keys({
     otherwise: Joi.allow('')
   }),
   saveReorder: Joi.boolean().default(false).optional(),
+  copyPage: Joi.boolean().default(false).optional(),
   movement: Joi.string().optional(),
   itemOrder: Joi.any().custom(customItemOrder),
   jsEnabled: jsEnabledSchema
@@ -101,7 +102,7 @@ export const schema = Joi.object().keys({
 /**
  * Override checkboxes and revalidate against schema (if JS is disabled, it's possible to enter details
  * without checking the parent checkbox)
- * @param {FormEditorInputPageSettings & { movement: string, itemOrder: string[], saveReorder: boolean, jsEnabled: string }} payload
+ * @param {FormEditorInputPageSettings & { movement: string, itemOrder: string[], saveReorder: boolean, jsEnabled: string, copyPage: boolean }} payload
  * @param {string} action
  */
 export function revalidateCheckboxesWithOverride(payload, action) {
@@ -198,7 +199,7 @@ export default [
     }
   }),
   /**
-   * @satisfies {ServerRoute<{ Params: { slug: string, pageId: string }, Payload: FormEditorInputPageSettings & { movement: string, itemOrder: string[], saveReorder: boolean, jsEnabled: string } }>}
+   * @satisfies {ServerRoute<{ Params: { slug: string, pageId: string }, Payload: FormEditorInputPageSettings & { movement: string, itemOrder: string[], saveReorder: boolean, jsEnabled: string, copyPage: boolean } }>}
    */
   ({
     method: 'POST',
@@ -208,8 +209,8 @@ export default [
       const { slug, pageId } = params
       const { action } = query
       const { token } = auth.credentials
-      const { movement, itemOrder, saveReorder } =
-        /** @type {{ movement: string, itemOrder: string[], saveReorder: boolean}} */ (
+      const { movement, itemOrder, saveReorder, copyPage } =
+        /** @type {{ movement: string, itemOrder: string[], saveReorder: boolean, copyPage: boolean }} */ (
           payload
         )
 
@@ -219,6 +220,12 @@ export default [
 
       if (!page) {
         throw Boom.notFound(`Page with id '${pageId}' not found`)
+      }
+
+      if (copyPage) {
+        return h
+          .redirect(editorv2Path(slug, `page/${pageId}/copy-confirmation`))
+          .code(StatusCodes.SEE_OTHER)
       }
 
       if (saveReorder) {

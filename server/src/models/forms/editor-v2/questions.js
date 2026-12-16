@@ -27,7 +27,10 @@ import {
   getSectionForPage
 } from '~/src/models/forms/editor-v2/common.js'
 import { getPageConditionDetails } from '~/src/models/forms/editor-v2/condition-helpers.js'
-import { orderItems } from '~/src/models/forms/editor-v2/pages-helper.js'
+import {
+  extractPageData,
+  orderItems
+} from '~/src/models/forms/editor-v2/pages-helper.js'
 import { PagePreviewElementsSSR } from '~/src/models/forms/editor-v2/preview/page-preview.js'
 import {
   buildPreviewErrorsUrl,
@@ -269,20 +272,6 @@ function mapQuestionRows(components, baseUrl, questionOrder, focus) {
         prevFocusDirection: focus?.button
       }
     })
-}
-
-/**
- * Extract page data from definition
- * @param {FormDefinition} definition
- * @param {string} pageId
- * @returns {{ pageIdx: number, page: Page, components: ComponentDef[] }}
- */
-function extractPageData(definition, pageId) {
-  const pageIdx = definition.pages.findIndex((x) => x.id === pageId)
-  const page = definition.pages[pageIdx]
-  const components = hasComponents(page) ? page.components : []
-
-  return { pageIdx, page, components }
 }
 
 /**

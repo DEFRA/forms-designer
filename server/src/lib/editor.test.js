@@ -29,6 +29,7 @@ import {
   addSection,
   assignPageToSection,
   buildRepeaterPayload,
+  copyPage,
   deleteCondition,
   deletePage,
   deleteQuestion,
@@ -1589,6 +1590,26 @@ describe('editor.js', () => {
           expectedOptions
         )
       })
+    })
+  })
+
+  describe('copyPage', () => {
+    it('should copy the page and return the new page id', async () => {
+      mockedPostJson.mockResolvedValueOnce({
+        response: createMockResponse(),
+        body: { id: 'new-page-id' }
+      })
+
+      const result = await copyPage(formId, token, 'p1', 'Page one (copy)')
+
+      expect(mockedPostJson).toHaveBeenCalledWith(
+        new URL(`./${formId}/definition/draft/pages/p1/copy`, formsEndpoint),
+        {
+          payload: { title: 'Page one (copy)' },
+          headers: { Authorization: `Bearer ${token}` }
+        }
+      )
+      expect(result).toBe('new-page-id')
     })
   })
 

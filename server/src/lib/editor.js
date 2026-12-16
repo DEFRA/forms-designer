@@ -911,5 +911,24 @@ export async function updateSectionSettings(
 }
 
 /**
+ * Copy a page
+ * @param {string} formId
+ * @param {string} token
+ * @param {string} pageId - id of the page to copy
+ * @param {string} title - title for the new page
+ * @returns {Promise<string | undefined>} id of the new page
+ */
+export async function copyPage(formId, token, pageId, title) {
+  const { body } = await postJsonByPageType(
+    buildRequestUrl(formId, `pages/${pageId}/copy`),
+    {
+      payload: { title },
+      ...getHeaders(token)
+    }
+  )
+  return body.id
+}
+
+/**
  * @import { ComponentDef, FormEditorInputCheckAnswersSettings, FormEditorInputConfirmationEmailSettings, FormEditorInputPageSettings, FormDefinition, ConditionWrapperV2, Page, PageRepeat, Section, SectionAssignmentItem } from '@defra/forms-model'
  */
