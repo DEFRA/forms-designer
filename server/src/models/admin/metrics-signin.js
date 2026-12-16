@@ -137,7 +137,8 @@ export function mapSigninTiles(
       [SigninMetricName.AccountRecoveryDetailsNotMatched]: createTile(
         ACCOUNT_RECOVERY_DETAILS_NOT_MATCHED_TITLE,
         SigninMetricName.AccountRecoveryDetailsNotMatched,
-        commonParams
+        commonParams,
+        INVERT_COLOURS
       )
     }
   })
