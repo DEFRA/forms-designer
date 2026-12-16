@@ -8,6 +8,7 @@ import {
   hasComponents,
   includesPaymentField,
   isFormType,
+  isPaymentPage,
   showRepeaterSettings
 } from '@defra/forms-model'
 
@@ -521,8 +522,18 @@ export function questionsViewModel(
     ),
     itemOrder,
     action: reorderDetails.action,
-    sectionInfo
+    sectionInfo,
+    showCopyButton: shouldShowCopyButton(page)
   }
+}
+
+/**
+ * Determine whether to show the 'copy page' button
+ * @param {Page} page
+ */
+function shouldShowCopyButton(page) {
+  const isPayment = isPaymentPage(page)
+  return !isPayment && page.controller !== ControllerType.Summary
 }
 
 /**
