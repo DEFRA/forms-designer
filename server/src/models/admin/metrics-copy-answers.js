@@ -3,6 +3,7 @@ import { format, startOfDay, subDays } from 'date-fns'
 
 import {
   ALL_TIME_TEXT,
+  COPY_ANSWERS_FORMS_SUB_TITLE,
   COPY_ANSWERS_FORMS_TITLE,
   COPY_ANSWERS_SUBMISSIONS_TITLE,
   FULL_DATE_MASK,
@@ -25,6 +26,7 @@ export function mapCopyAnswersMetrics(totals, tilePeriodNames) {
   const last7Days = mapCopyAnswersTiles(
     { fromDate: sevenDaysAgo, toDate: reportMorning },
     LAST_7_DAYS_TEXT,
+    COPY_ANSWERS_FORMS_SUB_TITLE,
     totals.last7Days,
     totals.prev7Days,
     tilePeriodNames.last7Days
@@ -33,6 +35,7 @@ export function mapCopyAnswersMetrics(totals, tilePeriodNames) {
   const last30Days = mapCopyAnswersTiles(
     { fromDate: thirtyDaysAgo, toDate: reportMorning },
     LAST_30_DAYS_TEXT,
+    COPY_ANSWERS_FORMS_SUB_TITLE,
     totals.last30Days,
     totals.prev30Days,
     tilePeriodNames.last30Days
@@ -41,6 +44,7 @@ export function mapCopyAnswersMetrics(totals, tilePeriodNames) {
   const allTime = mapCopyAnswersTiles(
     { fromDate: totals.earliestDate, toDate: reportMorning },
     ALL_TIME_TEXT,
+    COPY_ANSWERS_FORMS_SUB_TITLE,
     totals.allTime,
     totals.prevYear,
     tilePeriodNames.allTime
@@ -71,6 +75,7 @@ export function mapCopyAnswersFormRows(metrics) {
 /**
  * @param {{ fromDate: Date | undefined, toDate: Date | undefined }} dateRange
  * @param {string} title
+ * @param { string | undefined } subtitle
  * @param { Record<FunctionalAreaMetricName, { count?: number }> | undefined } currPeriod
  * @param { Record<FunctionalAreaMetricName, { count?: number }> | undefined } prevPeriod
  * @param {PeriodName} periodNames
@@ -78,6 +83,7 @@ export function mapCopyAnswersFormRows(metrics) {
 export function mapCopyAnswersTiles(
   dateRange,
   title,
+  subtitle,
   currPeriod,
   prevPeriod,
   periodNames
@@ -97,6 +103,7 @@ export function mapCopyAnswersTiles(
       ? format(dateRange.toDate, FULL_DATE_MASK)
       : undefined,
     title,
+    subtitle,
     tiles: {
       [CopyAnswersMetricName.CopyAnswersForm]: createTile(
         COPY_ANSWERS_FORMS_TITLE,

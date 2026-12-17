@@ -107,6 +107,22 @@
   flex: 1 0 auto;
 }
 
+// Form name shown in place of a big number, e.g. the form copied from most often
+.app-metric-tile__form-name {
+  display: block;
+  font-size: 1.75rem;
+  font-weight: 700;
+  line-height: 1.15;
+  margin-bottom: 12px;
+  color: govuk-colour("black");
+}
+
+@media (min-width: 40.0625em) {
+  .app-metric-tile__form-name {
+    font-size: 2rem;
+  }
+}
+
 // Metric captions - short insights
 .app-metric-caption {
   color: govuk-colour("dark-grey");
