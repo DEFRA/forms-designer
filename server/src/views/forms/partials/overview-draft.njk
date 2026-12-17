@@ -20,15 +20,24 @@
 {% endset %}
 
 {{ govukSummaryList({
-  rows: [
-    {
-      key: {
-        text: "Status"
-      },
-      value: {
-        html: formStatus
-      }
+  card: {
+    title: {
+      html: formStatus
     },
+    actions: {
+      items: [
+        {
+          href: "#",
+          text: "Copy"
+        },
+        {
+          href: deleteDraftHref,
+          text: "Delete draft"
+        }
+      ]
+    }
+  },
+  rows: [
     {
       key: {
         text: "Updated"

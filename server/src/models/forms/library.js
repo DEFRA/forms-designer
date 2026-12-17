@@ -256,6 +256,7 @@ export function overviewViewModel(metadata, formDef, notification) {
           }
         ]
       : []
+  const deleteDraftHref = `${formPath}/delete-draft`
 
   return {
     backLink: formsLibraryBackLink,
@@ -296,14 +297,15 @@ export function overviewViewModel(metadata, formDef, notification) {
         ? [
             {
               text: 'Delete draft',
-              href: `${formPath}/delete-draft`
+              href: deleteDraftHref
             }
           ]
         : []
     },
     previewUrl: config.previewUrl,
     notification,
-    actions
+    actions,
+    deleteDraftHref
   }
 }
 
