@@ -60,7 +60,7 @@ export async function getFormMetrics(filter = {}) {
  */
 export async function getFunctionalAreaMetrics(area) {
   const getJsonByType =
-    /** @type {typeof getJson<{ totals: FunctionalAreaTotalsMetric }>} */ (
+    /** @type {typeof getJson<{ totals: FunctionalAreaTotalsMetric, overview?: FormOverviewMetric[] }>} */ (
       getJson
     )
 

@@ -9,6 +9,7 @@ import {
 
 import { getFunctionalAreaMetrics } from '~/src/lib/metrics.js'
 import {
+  buildMetricsTabs,
   buildMetricsViewModel,
   combineModel,
   createDrilldownHeaderAndRows,
@@ -211,6 +212,40 @@ describe('metrics models', () => {
         title: 'Account details did not match',
         count: 0
       })
+    })
+  })
+
+  describe('buildMetricsTabs', () => {
+    it('should mark only the selected tab as active', () => {
+      expect(buildMetricsTabs('sign-in')).toEqual([
+        {
+          title: 'Form activity',
+          href: '/admin/form-metrics/form-activity/all?restoreFilter=Y'
+        },
+        {
+          title: 'Component usage',
+          href: '/admin/form-metrics/component-usage'
+        },
+        {
+          title: 'Sign-in',
+          href: '/admin/form-metrics/sign-in',
+          active: true
+        },
+        {
+          title: 'Copy answers',
+          href: '/admin/form-metrics/copy-answers'
+        },
+        {
+          title: 'Copy page',
+          href: '/admin/form-metrics/copy-page'
+        }
+      ])
+    })
+
+    it('should mark no tab as active if the tab is unknown', () => {
+      expect(buildMetricsTabs('unknown').some((item) => 'active' in item)).toBe(
+        false
+      )
     })
   })
 

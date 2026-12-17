@@ -14,6 +14,7 @@ import {
   PHONE_NUMBER_UPDATES_TITLE,
   REGISTRATIONS_TITLE,
   SEVEN_DAYS,
+  SIGN_IN_SUB_TITLE,
   SUCCESSFUL_AUTHENTICATIONS_TITLE,
   THIRTY_DAYS,
   TOO_MANY_CODE_REQUESTS_TITLE
@@ -34,6 +35,7 @@ export function mapSigninMetrics(totals, tilePeriodNames) {
   const last7Days = mapSigninTiles(
     { fromDate: sevenDaysAgo, toDate: reportMorning },
     LAST_7_DAYS_TEXT,
+    SIGN_IN_SUB_TITLE,
     totals.last7Days,
     totals.prev7Days,
     tilePeriodNames.last7Days
@@ -42,6 +44,7 @@ export function mapSigninMetrics(totals, tilePeriodNames) {
   const last30Days = mapSigninTiles(
     { fromDate: thirtyDaysAgo, toDate: reportMorning },
     LAST_30_DAYS_TEXT,
+    SIGN_IN_SUB_TITLE,
     totals.last30Days,
     totals.prev30Days,
     tilePeriodNames.last30Days
@@ -50,6 +53,7 @@ export function mapSigninMetrics(totals, tilePeriodNames) {
   const allTime = mapSigninTiles(
     { fromDate: totals.earliestDate, toDate: reportMorning },
     ALL_TIME_TEXT,
+    SIGN_IN_SUB_TITLE,
     totals.allTime,
     totals.prevYear,
     tilePeriodNames.allTime
@@ -65,6 +69,7 @@ export function mapSigninMetrics(totals, tilePeriodNames) {
 /**
  * @param {{ fromDate: Date | undefined, toDate: Date | undefined }} dateRange
  * @param {string} title
+ * @param { string | undefined } subtitle
  * @param { Record<FunctionalAreaMetricName, { count?: number }> | undefined } currPeriod
  * @param { Record<FunctionalAreaMetricName, { count?: number }> | undefined } prevPeriod
  * @param {PeriodName} periodNames
@@ -72,6 +77,7 @@ export function mapSigninMetrics(totals, tilePeriodNames) {
 export function mapSigninTiles(
   dateRange,
   title,
+  subtitle,
   currPeriod,
   prevPeriod,
   periodNames
@@ -91,6 +97,7 @@ export function mapSigninTiles(
       ? format(dateRange.toDate, FULL_DATE_MASK)
       : undefined,
     title,
+    subtitle,
     tiles: {
       [SigninMetricName.Registration]: createTile(
         REGISTRATIONS_TITLE,
