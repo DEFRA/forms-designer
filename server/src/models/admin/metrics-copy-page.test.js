@@ -8,6 +8,7 @@ import {
 import {
   mapCopyPageFormRows,
   mapCopyPageMetrics,
+  mapCopyPageTiles,
   withTopFormCount
 } from '~/src/models/admin/metrics-copy-page.js'
 import { tilePeriodNames } from '~/src/models/admin/metrics.js'
@@ -210,6 +211,26 @@ describe('metrics-copy-page', () => {
       const tile = result.last7Days.tiles[CopyPageMetricName.CopyPageTopForm]
       expect(tile.count).toBe(0)
       expect(tile.topForm).toBeUndefined()
+    })
+  })
+
+  describe('mapCopyPageTiles', () => {
+    it('should leave the dates out when the date range is not known', () => {
+      const result = mapCopyPageTiles(
+        { fromDate: undefined, toDate: undefined },
+        'All time',
+        undefined,
+        undefined,
+        undefined,
+        tilePeriodNames.allTime
+      )
+
+      expect(result.fromDate).toBeUndefined()
+      expect(result.toDate).toBeUndefined()
+      expect(result.tiles[CopyPageMetricName.CopyPageTopForm]).toMatchObject({
+        count: 0,
+        topForm: undefined
+      })
     })
   })
 })
