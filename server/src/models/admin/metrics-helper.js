@@ -366,12 +366,8 @@ export function mapOverviewTiles(
     language
   }
   return /** @type {FormTilesView} */ ({
-    fromDate: dateRange.fromDate
-      ? format(dateRange.fromDate, FULL_DATE_MASK)
-      : undefined,
-    toDate: dateRange.toDate
-      ? format(dateRange.toDate, FULL_DATE_MASK)
-      : undefined,
+    fromDate: formatDateOrUndefined(dateRange.fromDate),
+    toDate: formatDateOrUndefined(dateRange.toDate),
     title,
     tiles: {
       [FormMetricName.NewFormsCreated]: createTile(
@@ -453,6 +449,14 @@ export function mapTotalMetrics(totals, tilePeriodNames, language) {
     last30Days,
     allTime
   })
+}
+
+/**
+ * @param { Date | undefined } inDate
+ * @returns { string | undefined }
+ */
+export function formatDateOrUndefined(inDate) {
+  return inDate ? format(inDate, FULL_DATE_MASK) : undefined
 }
 
 /**
