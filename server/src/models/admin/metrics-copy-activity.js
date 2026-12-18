@@ -40,12 +40,6 @@ import {
  */
 
 /**
- * Per-form totals, split by the status of the form copied from
- * TODO: use FunctionalAreaTotalMetric alone once a forms-model release includes countsPerFormStatus
- * @typedef {FunctionalAreaTotalMetric & { countsPerFormStatus?: Record<string, Partial<Record<FormStatus, number>>> }} CopyActivityTotalMetric
- */
-
-/**
  * Text shown in the 'Source' column for each form status
  * @type {Record<string, string>}
  */
@@ -167,7 +161,7 @@ function splitCountBySourceStatus(count, countsByStatus) {
  * Maps the per-form counts of a period to table rows, most copied first. When the config
  * asks for it, each form has a row per status of the form copied from
  * @param {CopyActivityConfig} config
- * @param { Partial<Record<FunctionalAreaMetricName, CopyActivityTotalMetric>> | undefined } period
+ * @param { Partial<Record<FunctionalAreaMetricName, FunctionalAreaTotalMetric>> | undefined } period
  * @param {Map<string, { name: string, slug: string, organisation: string }>} formMap
  * @returns {CopyActivityFormRow[]}
  */
