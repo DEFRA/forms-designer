@@ -362,6 +362,25 @@ export async function listAll(token, options = {}) {
 }
 
 /**
+ * Copy a form
+ * @param {FormMetadata} metadata
+ * @param {FormStatus} status
+ * @param {string} title
+ * @param {string} token
+ */
+export async function copy(metadata, status, title, token) {
+  const postJsonByType = /** @type {typeof postJson<FormMetadata>} */ (postJson)
+
+  const requestUrl = new URL(`./${metadata.id}/copy/${status}`, formsEndpoint)
+  const { body } = await postJsonByType(requestUrl, {
+    payload: { title },
+    ...getHeaders(token)
+  })
+
+  return body
+}
+
+/**
  * @import { FormDefinition, FormMetadata, FormMetadataInput, FormResponse, FormVersionMetadata, QueryOptions, QueryResult } from '@defra/forms-model'
  * @import { FormAdapterSubmissionMessageMeta } from '@defra/forms-engine-plugin/types'
  */

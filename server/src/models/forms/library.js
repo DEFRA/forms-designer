@@ -1,6 +1,7 @@
 import {
   FormFilterStatus,
   FormLibraryActions,
+  FormStatus,
   SchemaVersion,
   buildPaginationPages
 } from '@defra/forms-model'
@@ -257,6 +258,8 @@ export function overviewViewModel(metadata, formDef, notification) {
         ]
       : []
   const deleteDraftHref = `${formPath}/delete-draft`
+  const copyDraftHref = `${formPath}/copy/${FormStatus.Draft}`
+  const copyLiveHref = `${formPath}/copy/${FormStatus.Live}`
 
   return {
     backLink: formsLibraryBackLink,
@@ -305,7 +308,9 @@ export function overviewViewModel(metadata, formDef, notification) {
     previewUrl: config.previewUrl,
     notification,
     actions,
-    deleteDraftHref
+    deleteDraftHref,
+    copyDraftHref,
+    copyLiveHref
   }
 }
 
