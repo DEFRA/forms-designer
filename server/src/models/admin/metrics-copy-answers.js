@@ -58,18 +58,28 @@ export function mapCopyAnswersMetrics(totals, tilePeriodNames) {
 }
 
 /**
+ * Maps the forms with copy answers to table rows, most submissions first, then by form name and status
  * @param {{ overview?: FormOverviewMetric[], totals?: FunctionalAreaTotalsMetric }} metrics
  * @returns {TableRowMetric[]}
  */
 export function mapCopyAnswersFormRows(metrics) {
-  return (metrics.overview ?? []).map(
-    (metric) =>
-      /** @type {TableRowMetric} */ ({
-        ...metric.summaryMetrics,
-        formName: /** @type {string} */ (metric.summaryMetrics.name),
-        submissions: metric.submissionsCount
-      })
-  )
+  return [...(metrics.overview ?? [])]
+    .sort(
+      (a, b) =>
+        b.submissionsCount - a.submissionsCount ||
+        String(a.summaryMetrics.name).localeCompare(
+          String(b.summaryMetrics.name)
+        ) ||
+        a.formStatus.localeCompare(b.formStatus)
+    )
+    .map(
+      (metric) =>
+        /** @type {TableRowMetric} */ ({
+          ...metric.summaryMetrics,
+          formName: /** @type {string} */ (metric.summaryMetrics.name),
+          submissions: metric.submissionsCount
+        })
+    )
 }
 
 /**

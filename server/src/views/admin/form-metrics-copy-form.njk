@@ -1,0 +1,102 @@
+{% extends "layouts/page.njk" %}
+
+{% from "page-body/macro.njk" import appPageBody %}
+{% from "metrics-overview/macro.njk" import appMetricsOverview %}
+{% from "govuk/components/tabs/macro.njk" import govukTabs %}
+{%- from "moj/components/filter/macro.njk" import mojFilter -%}
+{%- from "govuk/components/checkboxes/macro.njk" import govukCheckboxes -%}
+{%- from "govuk/components/radios/macro.njk" import govukRadios -%}
+{%- from "govuk/components/input/macro.njk" import govukInput -%}
+{% from "page-navigation/macro.njk" import appPageNavigation %}
+{% from "metrics-copy-form/macro.njk" import appMetricsCopyForm %}
+
+{% set mainClasses = "govuk-main-wrapper--masthead" %}
+
+{% macro tableHtml(timePeriodText, rows) %}
+    <div class="moj-action-bar">
+      <span class="govuk-heading-s pull-right">{{ rows.length }} row{{ 's' if rows.length !== 1 }}</span>
+    </div>
+
+    <h2 class="govuk-heading-m">Forms that were copied {{ timePeriodText }}</h2>
+
+    <table class="govuk-table moj-scrollable-pane" data-module="moj-sortable-table">
+      <thead class="govuk-table__head">
+        <tr class="govuk-table__row">
+          <th scope="col" class="govuk-table__header" aria-sort="none">Form name</th>
+          <th scope="col" class="govuk-table__header" aria-sort="none">Organisation</th>
+          <th scope="col" class="govuk-table__header" aria-sort="none">Source</th>
+          <th scope="col" class="govuk-table__header" aria-sort="descending">Times copied</th>
+        </tr>
+      </thead>
+      <tbody class="govuk-table__body">
+        {% for row in rows %}
+        <tr class="govuk-table__row" style="display: table-row;">
+          <th scope="row" class="govuk-table__header">
+            <a href="/library/{{ row.slug }}" class="govuk-link govuk-link--no-visited-state">{{ row.formName }}</a>
+          </th>
+          <td class="govuk-table__cell">{{ row.organisation }}</td>
+          <td class="govuk-table__cell">{{ row.status }}</td>
+          <td class="govuk-table__cell" data-sort-value="{{ row.count }}">{{ row.count }}</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+{% endmacro %}
+
+{% set last7DaysHtml %}
+  {{ appMetricsCopyForm(model.overviewMetrics.last7Days) }}
+  {{ tableHtml("in the last 7 days", model.formMetricRows.last7Days) | safe }}
+{% endset -%}
+
+{% set last30DaysHtml %}
+  {{ appMetricsCopyForm(model.overviewMetrics.last30Days) }}
+  {{ tableHtml("in the last 30 days", model.formMetricRows.last30Days) | safe }}
+{% endset -%}
+
+{% set allTimeHtml %}
+  {{ appMetricsCopyForm(model.overviewMetrics.allTime) }}
+  {{ tableHtml("since private beta", model.formMetricRows.allTime) | safe }}
+{% endset -%}
+
+{% block content %}
+  {% call appPageBody({
+    heading: pageHeading,
+    caption: caption,
+    useNewMasthead: true,
+    classes: "govuk-grid-column-full",
+    backLink: backLink
+  }) %}
+
+    {{ appPageNavigation({
+      extraClasses: "govuk-!-margin-bottom-8 govuk-!-margin-top-4",
+      navItems: metricsTabs
+    }) }}
+
+    {{ govukTabs({
+      items: [
+        {
+          label: "Last 7 days",
+          id: "last-7-days",
+          panel: {
+            html: last7DaysHtml
+          }
+        },
+        {
+          label: "Last 30 days",
+          id: "last-30-days",
+          panel: {
+            html: last30DaysHtml
+          }
+        },
+        {
+          label: "All time",
+          id: "all-time",
+          panel: {
+            html: allTimeHtml
+          }
+        }
+      ]
+    }) }}
+
+  {% endcall %}
+{% endblock %}

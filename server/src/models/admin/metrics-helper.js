@@ -238,6 +238,25 @@ export function oneDecimalPlace(num) {
 }
 
 /**
+ * Pluralises a noun unless the count is exactly 1. Nouns ending in a consonant followed
+ * by 'y' take 'ies', e.g. 'copy' becomes 'copies', but 'day' becomes 'days'
+ * @param {string} noun
+ * @param {number} count
+ * @returns {string}
+ */
+export function pluraliseNoun(noun, count) {
+  if (!noun || count === 1) {
+    return noun
+  }
+
+  if (/[^aeiou]y$/i.test(noun)) {
+    return `${noun.slice(0, -1)}ies`
+  }
+
+  return `${noun}s`
+}
+
+/**
  * @param { Partial<Record<FormMetricName | FunctionalAreaMetricName, { count?: number }>> | undefined } currPeriod
  * @param { Partial<Record<FormMetricName | FunctionalAreaMetricName, { count?: number }>> | undefined } prevPeriod
  * @param { FormMetricName | FunctionalAreaMetricName } metricName
@@ -277,11 +296,9 @@ export function collateSpecificTileCounts(
 
   const changePhrase = buildChangePhrase(counts)
 
-  const nounPlural = counts.changeValue === 1 ? '' : 's'
-
   const { noun, verb, drillDown } = MetricsTileConfig[metricName]
 
-  const nounCombined = noun ? `${noun}${nounPlural}` : ''
+  const nounCombined = pluraliseNoun(noun, counts.changeValue)
 
   const languageParam = language ? `/${language}` : ''
 

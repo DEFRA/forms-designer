@@ -73,10 +73,10 @@
     <table class="govuk-table moj-scrollable-pane" data-module="moj-sortable-table">
       <thead class="govuk-table__head">
         <tr class="govuk-table__row">
-          <th scope="col" class="govuk-table__header" aria-sort="ascending">Form name</th>
+          <th scope="col" class="govuk-table__header" aria-sort="none">Form name</th>
           <th scope="col" class="govuk-table__header" aria-sort="none">Organisation</th>
           <th scope="col" class="govuk-table__header" aria-sort="none">Status</th>
-          <th scope="col" class="govuk-table__header" aria-sort="none">Submissions</th>
+          <th scope="col" class="govuk-table__header" aria-sort="descending">Submissions</th>
         </tr>
       </thead>
       <tbody class="govuk-table__body">
@@ -93,7 +93,7 @@
               <strong class="govuk-tag govuk-tag--yellow">Draft</strong>
             {% endif %}
           </td>
-          <td class="govuk-table__cell">{{ row.submissions }}</td>
+          <td class="govuk-table__cell" data-sort-value="{{ row.submissions }}">{{ row.submissions }}</td>
         </tr>
         {% endfor %}
       </tbody>

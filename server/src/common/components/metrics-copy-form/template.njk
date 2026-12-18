@@ -1,0 +1,51 @@
+{% from "metrics-tile/macro.njk" import appMetricsTile %}
+
+<div class="govuk-!-margin-bottom-6">
+  <span class="govuk-caption-m">{{ params.fromDate }} to {{ params.toDate }}</span>
+
+  <h2 class="govuk-heading-l govuk-!-margin-bottom-1">{{ params.title }}</h2>
+
+  {% if params.subtitle %}
+    <p class="govuk-body">{{ params.subtitle }}</p>
+  {% endif %}
+
+  <div class="govuk-!-margin-bottom-4">
+    <h2 class="govuk-heading-m govuk-!-margin-bottom-2">Forms copied</h2>
+    <p class="govuk-body govuk-!-margin-bottom-4">How many times someone used Make a copy of this form, and which form was copied most often.</p>
+  </div>
+
+  <div class="govuk-grid-row">
+    {{ appMetricsTile(params.tiles.CopyForm) }}
+
+    {% set topFormTile = params.tiles.CopyFormTopForm %}
+    <div class="govuk-grid-column-one-half" data-testid="headline-column-form-copied-from-most-often">
+      <div class="app-metric-tile">
+        <div class="app-c-big-number">
+          <span class="app-c-big-number__label">
+            <span class="app-metric-tooltip tooltip" tabindex="0" aria-describedby="{{ topFormTile.tooltip.id }}">
+              {{ topFormTile.title }}
+              <span class="tooltiptext" id="{{ topFormTile.tooltip.id }}" role="tooltip">
+                {{ topFormTile.tooltip.text }}</span>
+            </span>
+          </span>
+          {% if topFormTile.topForm %}
+            <span class="app-metric-tile__form-name">{{ topFormTile.topForm.name }}</span>
+            <p class="govuk-body govuk-!-margin-bottom-2">
+              <strong>{{ topFormTile.count | formatNumber }}</strong> form{{ 's' if topFormTile.count !== 1 }} copied
+              <span aria-hidden="true">&middot;</span>
+              {{ topFormTile.topForm.organisation }}
+            </p>
+          {% else %}
+            <span class="app-metric-tile__form-name">No forms copied</span>
+          {% endif %}
+        </div>
+        <p class="govuk-body-xs app-metric-caption">{{ topFormTile.strapline }}</p>
+      </div>
+    </div>
+  </div>
+
+  <div class="govuk-!-margin-bottom-8">
+    <h2 class="govuk-heading-m govuk-!-margin-bottom-2">Forms that were copied</h2>
+    <p class="govuk-body govuk-!-margin-bottom-4">Every form that was used as a copy source in this period. Select a column heading to sort the table.</p>
+  </div>
+</div>
