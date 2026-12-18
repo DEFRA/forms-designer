@@ -1,9 +1,15 @@
-import { FormMetricName, FormMetricType, FormStatus } from '@defra/forms-model'
+import {
+  CopyFormMetricName,
+  FormMetricName,
+  FormMetricType,
+  FormStatus
+} from '@defra/forms-model'
 
 import {
   buildAriaLabel,
   buildChangePhrase,
   calcChangePercentage,
+  collateSpecificTileCounts,
   componentUsageFeatures,
   componentUsageFormStructures,
   componentUsageQuestionTypes,
@@ -11,7 +17,8 @@ import {
   mapOverviewTiles,
   mapQuestionTypes,
   mapTotalMetrics,
-  oneDecimalPlace
+  oneDecimalPlace,
+  pluraliseNoun
 } from '~/src/models/admin/metrics-helper.js'
 import { MetricsTileConfig } from '~/src/models/admin/metrics-tile-config.js'
 
@@ -509,6 +516,58 @@ describe('metrics model', () => {
         },
         text: '1,500'
       })
+    })
+  })
+
+  describe('pluraliseNoun', () => {
+    it.each([
+      ['copy', 2, 'copies'],
+      ['copy', 0, 'copies'],
+      ['copy', 1, 'copy'],
+      ['day', 2, 'days'],
+      ['key', 2, 'keys'],
+      ['copied form', 2, 'copied forms'],
+      ['copied form', 1, 'copied form'],
+      ['', 2, '']
+    ])(
+      'should turn "%s" with a count of %d into "%s"',
+      (noun, count, expected) => {
+        expect(pluraliseNoun(noun, count)).toBe(expected)
+      }
+    )
+  })
+
+  describe('collateSpecificTileCounts', () => {
+    const periodNames = {
+      ariaPeriodName: 'previous 7 days',
+      straplinePeriodName: 'last week',
+      slug: 'last-7-days'
+    }
+
+    it('should pluralise a noun ending in "y" in the strapline', () => {
+      const result = collateSpecificTileCounts(
+        { [CopyFormMetricName.CopyFormTopForm]: { count: 5 } },
+        { [CopyFormMetricName.CopyFormTopForm]: { count: 2 } },
+        CopyFormMetricName.CopyFormTopForm,
+        periodNames,
+        undefined,
+        undefined
+      )
+
+      expect(result.strapline).toBe('3 more copies  than last week')
+    })
+
+    it('should keep a noun ending in "y" whole when the change is 1', () => {
+      const result = collateSpecificTileCounts(
+        { [CopyFormMetricName.CopyFormTopForm]: { count: 3 } },
+        { [CopyFormMetricName.CopyFormTopForm]: { count: 2 } },
+        CopyFormMetricName.CopyFormTopForm,
+        periodNames,
+        undefined,
+        undefined
+      )
+
+      expect(result.strapline).toBe('1 more copy  than last week')
     })
   })
 })

@@ -26,6 +26,10 @@ export const COPY_PAGE_TITLE = 'Pages copied'
 export const COPY_PAGE_SUB_TITLE =
   'See how many pages people copied, which forms they copied from most often, what types of page were copied, which organisations copy the most, and who is doing the copying.'
 export const COPY_PAGE_TOP_FORM_TITLE = 'Form copied from most often'
+export const COPY_FORM_TITLE = 'Forms copied'
+export const COPY_FORM_SUB_TITLE =
+  'See how many forms people copied, which forms were copied most often, which organisations copy the most, and who is doing the copying.'
+export const COPY_FORM_TOP_FORM_TITLE = 'Form copied most often'
 
 export const SEVEN_DAYS = 7
 export const THIRTY_DAYS = 30
