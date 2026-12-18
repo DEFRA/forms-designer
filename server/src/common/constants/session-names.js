@@ -11,6 +11,7 @@ export const sessionNames = {
   validationFailure: {
     createForm: /** @type {const} */ ('createFormValidationFailure'),
     updateForm: /** @type {const} */ ('updateFormValidationFailure'),
+    copyForm: /** @type {const} */ ('copyFormValidationFailure'),
     privacyNotice: /** @type {const} */ ('privacyNoticeValidationFailure'),
     termsAndConditions: /** @type {const} */ (
       'termsAndConditionsValidationFailure'

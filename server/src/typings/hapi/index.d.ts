@@ -153,6 +153,8 @@ declare module '@hapi/yar' {
       .createForm]: ValidationFailure<FormMetadataInput>
     [sessionNames.validationFailure
       .updateForm]: ValidationFailure<FormMetadataInput>
+    [sessionNames.validationFailure
+      .copyForm]: ValidationFailure<FormMetadataInput>
     [sessionNames.validationFailure.privacyNotice]: ValidationFailure<
       Pick<FormMetadataInput, 'privacyNoticeUrl'>
     >

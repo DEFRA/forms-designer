@@ -1,6 +1,7 @@
 import {
   FormFilterStatus,
   FormLibraryActions,
+  FormStatus,
   SchemaVersion,
   buildPaginationPages
 } from '@defra/forms-model'
@@ -210,6 +211,7 @@ function overviewCTA(formPath, formDefinition) {
   ]
 
   return {
+    isV2Schema,
     draftButtons: isV2Schema ? v2Buttons : v1Buttons,
     formAction: isV2Schema ? editorV2Path : editorV1Path
   }
@@ -229,7 +231,10 @@ export function overviewViewModel(metadata, formDef, notification) {
     formDef,
     'Overview'
   )
-  const { formAction, draftButtons } = overviewCTA(formPath, formDef)
+  const { isV2Schema, formAction, draftButtons } = overviewCTA(
+    formPath,
+    formDef
+  )
   const offlineButton = metadata.offline
     ? {
         text: 'Republish offline form',
@@ -242,6 +247,19 @@ export function overviewViewModel(metadata, formDef, notification) {
         href: `${formPath}/manage-form/${FormLibraryActions.TAKE_OFFLINE}`
       }
   const extraButtons = metadata.live ? [offlineButton] : []
+  const actions =
+    isV2Schema && metadata.draft
+      ? [
+          {
+            text: 'Edit draft',
+            href: formAction,
+            classes: 'govuk-button--inverse'
+          }
+        ]
+      : []
+  const deleteDraftHref = `${formPath}/delete-draft`
+  const copyDraftHref = `${formPath}/copy/${FormStatus.Draft}`
+  const copyLiveHref = `${formPath}/copy/${FormStatus.Live}`
 
   return {
     backLink: formsLibraryBackLink,
@@ -282,13 +300,17 @@ export function overviewViewModel(metadata, formDef, notification) {
         ? [
             {
               text: 'Delete draft',
-              href: `${formPath}/delete-draft`
+              href: deleteDraftHref
             }
           ]
         : []
     },
     previewUrl: config.previewUrl,
-    notification
+    notification,
+    actions,
+    deleteDraftHref,
+    copyDraftHref,
+    copyLiveHref
   }
 }
 
