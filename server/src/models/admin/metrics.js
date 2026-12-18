@@ -74,6 +74,7 @@ const SIGN_IN_TAB = 'sign-in'
 const COPY_ANSWERS_TAB = 'copy-answers'
 const COPY_PAGE_TAB = 'copy-page'
 const COPY_FORM_TAB = 'copy-form'
+const COPY_ACTIVITY_VIEW = 'admin/form-metrics-copy-activity'
 
 /**
  * @typedef {object} MetricsTabItem
@@ -83,39 +84,80 @@ const COPY_FORM_TAB = 'copy-form'
  */
 
 /**
+ * @typedef {object} MetricsTabDefinition
+ * @property {string} tab - tab name, as used in the url
+ * @property {string} title - tab title
+ * @property {string} href - tab link
+ * @property {string} viewName - view used to render the tab
+ * @property {(filter: any, activityType: any) => Promise<any>} buildModel - fetches the tab's metrics and builds its view model
+ */
+
+/**
  * Tabs shown across the top of the form metrics pages, in display order
- * @type {{ tab: string, title: string, href: string }[]}
+ * @type {MetricsTabDefinition[]}
  */
 const METRICS_TABS = [
   {
     tab: FORM_ACTIVITY_TAB,
     title: 'Form activity',
-    href: `/admin/form-metrics/${FORM_ACTIVITY_TAB}/all?restoreFilter=Y`
+    href: `/admin/form-metrics/${FORM_ACTIVITY_TAB}/all?restoreFilter=Y`,
+    viewName: 'admin/form-metrics-form-activity',
+    buildModel: async (filter, activityType) =>
+      metricsFormActivityViewModel(
+        await getFormMetrics(filter),
+        filter,
+        activityType
+      )
   },
   {
     tab: COMPONENT_USAGE_TAB,
     title: 'Component usage',
-    href: `/admin/form-metrics/${COMPONENT_USAGE_TAB}`
+    href: `/admin/form-metrics/${COMPONENT_USAGE_TAB}`,
+    viewName: 'admin/form-metrics-component-usage',
+    buildModel: async (filter) =>
+      metricsComponentUsageViewModel(await getFormMetrics(filter))
   },
   {
     tab: SIGN_IN_TAB,
     title: 'Sign-in',
-    href: `/admin/form-metrics/${SIGN_IN_TAB}`
+    href: `/admin/form-metrics/${SIGN_IN_TAB}`,
+    viewName: 'admin/form-metrics-sign-in',
+    buildModel: async () =>
+      metricsSignInViewModel(
+        (await getFunctionalAreaMetrics(FunctionalAreaType.Signin)).totals
+      )
   },
   {
     tab: COPY_ANSWERS_TAB,
     title: 'Copy answers',
-    href: `/admin/form-metrics/${COPY_ANSWERS_TAB}`
+    href: `/admin/form-metrics/${COPY_ANSWERS_TAB}`,
+    viewName: 'admin/form-metrics-copy-answers',
+    buildModel: async () =>
+      metricsCopyAnswersViewModel(
+        await getFunctionalAreaMetrics(FunctionalAreaType.CopyAnswers)
+      )
   },
   {
     tab: COPY_PAGE_TAB,
     title: 'Copy page',
-    href: `/admin/form-metrics/${COPY_PAGE_TAB}`
+    href: `/admin/form-metrics/${COPY_PAGE_TAB}`,
+    viewName: COPY_ACTIVITY_VIEW,
+    buildModel: async () =>
+      metricsCopyActivityViewModel(
+        copyPageConfig,
+        await getFunctionalAreaMetrics(FunctionalAreaType.CopyPage)
+      )
   },
   {
     tab: COPY_FORM_TAB,
     title: 'Copy form',
-    href: `/admin/form-metrics/${COPY_FORM_TAB}`
+    href: `/admin/form-metrics/${COPY_FORM_TAB}`,
+    viewName: COPY_ACTIVITY_VIEW,
+    buildModel: async () =>
+      metricsCopyActivityViewModel(
+        copyFormConfig,
+        await getFunctionalAreaMetrics(FunctionalAreaType.CopyForm)
+      )
   }
 ]
 
@@ -524,7 +566,8 @@ export function metricsCopyActivityViewModel(config, metrics) {
       tilePeriodNames,
       rowsForEachPeriod
     ),
-    formMetricRows: rowsForEachPeriod
+    formMetricRows: rowsForEachPeriod,
+    copyActivity: config
   }
 }
 
@@ -535,50 +578,20 @@ export function metricsCopyActivityViewModel(config, metrics) {
  * @returns {Promise<{ model?: any, viewName: string, validTab: boolean }>}
  */
 export async function buildMetricsViewModel(tab, filter, activityType) {
-  let model
-  let viewName = 'admin/form-metrics-missing'
-  if (tab === COMPONENT_USAGE_TAB) {
-    const metrics = await getFormMetrics(filter)
-    model = metricsComponentUsageViewModel(metrics)
-    viewName = 'admin/form-metrics-component-usage'
-  } else if (tab === FORM_ACTIVITY_TAB) {
-    const metrics = await getFormMetrics(filter)
-    model = metricsFormActivityViewModel(metrics, filter, activityType)
-    viewName = 'admin/form-metrics-form-activity'
-  } else if (tab === SIGN_IN_TAB) {
-    const signinMetrics = await getFunctionalAreaMetrics(
-      FunctionalAreaType.Signin
-    )
-    model = metricsSignInViewModel(signinMetrics.totals)
-    viewName = 'admin/form-metrics-sign-in'
-  } else if (tab === COPY_ANSWERS_TAB) {
-    const copyAnswersMetrics = await getFunctionalAreaMetrics(
-      FunctionalAreaType.CopyAnswers
-    )
-    model = metricsCopyAnswersViewModel(copyAnswersMetrics)
-    viewName = 'admin/form-metrics-copy-answers'
-  } else if (tab === COPY_PAGE_TAB) {
-    const copyPageMetrics = await getFunctionalAreaMetrics(
-      FunctionalAreaType.CopyPage
-    )
-    model = metricsCopyActivityViewModel(copyPageConfig, copyPageMetrics)
-    viewName = 'admin/form-metrics-copy-page'
-  } else if (tab === COPY_FORM_TAB) {
-    const copyFormMetrics = await getFunctionalAreaMetrics(
-      FunctionalAreaType.CopyForm
-    )
-    model = metricsCopyActivityViewModel(copyFormConfig, copyFormMetrics)
-    viewName = 'admin/form-metrics-copy-form'
-  } else {
+  const tabDefinition = METRICS_TABS.find(
+    (metricsTab) => metricsTab.tab === tab
+  )
+
+  if (!tabDefinition) {
     return {
       validTab: false,
-      viewName
+      viewName: 'admin/form-metrics-missing'
     }
   }
 
   return {
-    model,
-    viewName,
+    model: await tabDefinition.buildModel(filter, activityType),
+    viewName: tabDefinition.viewName,
     validTab: true
   }
 }

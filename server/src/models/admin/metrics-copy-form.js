@@ -16,7 +16,14 @@ export const copyFormConfig = {
   title: COPY_FORM_TITLE,
   topFormTitle: COPY_FORM_TOP_FORM_TITLE,
   subtitle: COPY_FORM_SUB_TITLE,
-  splitBySourceStatus: true
+  splitBySourceStatus: true,
+  copiedItemNoun: 'form',
+  sectionDescription:
+    'How many times someone used Make a copy of this form, and which form was copied most often.',
+  tableTitle: 'Forms that were copied',
+  tableDescription:
+    'Every form that was used as a copy source in this period. Select a column heading to sort the table.',
+  countColumnTitle: 'Times copied'
 }
 
 /**

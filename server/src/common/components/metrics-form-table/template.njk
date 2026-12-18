@@ -1,0 +1,47 @@
+{#
+  Sortable table with a row per form, linked to the form in the library.
+  params.heading - heading above the table
+  params.rows - table rows, each with formName, slug and a value for each column's key
+  params.columns - columns after the form name: { text, key, sort?: 'none' | 'ascending' | 'descending', format?: 'statusTag' | 'count' }
+#}
+<div class="moj-action-bar">
+  <span class="govuk-heading-s pull-right">{{ params.rows.length }} row{{ 's' if params.rows.length !== 1 }}</span>
+</div>
+
+<h2 class="govuk-heading-m">{{ params.heading }}</h2>
+
+<table class="govuk-table moj-scrollable-pane" data-module="moj-sortable-table">
+  <thead class="govuk-table__head">
+    <tr class="govuk-table__row">
+      <th scope="col" class="govuk-table__header" aria-sort="none">Form name</th>
+      {% for column in params.columns %}
+      <th scope="col" class="govuk-table__header" aria-sort="{{ column.sort or 'none' }}">{{ column.text }}</th>
+      {% endfor %}
+    </tr>
+  </thead>
+  <tbody class="govuk-table__body">
+    {% for row in params.rows %}
+    <tr class="govuk-table__row" style="display: table-row;">
+      <th scope="row" class="govuk-table__header">
+        <a href="/library/{{ row.slug }}" class="govuk-link govuk-link--no-visited-state">{{ row.formName }}</a>
+      </th>
+      {% for column in params.columns %}
+      {% set value = row[column.key] %}
+      {% if column.format === "statusTag" %}
+      <td class="govuk-table__cell">
+        {% if value === 'live' %}
+          <strong class="govuk-tag govuk-tag--green">Live</strong>
+        {% else %}
+          <strong class="govuk-tag govuk-tag--yellow">Draft</strong>
+        {% endif %}
+      </td>
+      {% elif column.format === "count" %}
+      <td class="govuk-table__cell" data-sort-value="{{ value }}">{{ value }}</td>
+      {% else %}
+      <td class="govuk-table__cell">{{ value }}</td>
+      {% endif %}
+      {% endfor %}
+    </tr>
+    {% endfor %}
+  </tbody>
+</table>

@@ -60,7 +60,12 @@ describe('metrics-copy-form', () => {
       title: 'Forms copied',
       topFormTitle: 'Form copied most often',
       subtitle: expect.stringContaining('how many forms people copied'),
-      splitBySourceStatus: true
+      splitBySourceStatus: true,
+      copiedItemNoun: 'form',
+      sectionDescription: expect.stringContaining('Make a copy of this form'),
+      tableTitle: 'Forms that were copied',
+      tableDescription: expect.stringContaining('used as a copy source'),
+      countColumnTitle: 'Times copied'
     })
   })
 

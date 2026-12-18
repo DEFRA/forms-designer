@@ -689,11 +689,12 @@ describe('metrics models', () => {
       expect(getFunctionalAreaMetrics).toHaveBeenCalledWith(
         FunctionalAreaType.CopyPage
       )
-      expect(result.viewName).toBe('admin/form-metrics-copy-page')
+      expect(result.viewName).toBe('admin/form-metrics-copy-activity')
       expect(result.validTab).toBe(true)
       expect(result.model).toMatchObject({
         overviewMetrics: { last7Days: { title: 'Last 7 days' } },
-        formMetricRows: { last7Days: [], last30Days: [], allTime: [] }
+        formMetricRows: { last7Days: [], last30Days: [], allTime: [] },
+        copyActivity: copyPageConfig
       })
     })
 
@@ -716,11 +717,12 @@ describe('metrics models', () => {
       expect(getFunctionalAreaMetrics).toHaveBeenCalledWith(
         FunctionalAreaType.CopyForm
       )
-      expect(result.viewName).toBe('admin/form-metrics-copy-form')
+      expect(result.viewName).toBe('admin/form-metrics-copy-activity')
       expect(result.validTab).toBe(true)
       expect(result.model).toMatchObject({
         overviewMetrics: { last7Days: { title: 'Last 7 days' } },
-        formMetricRows: { last7Days: [], last30Days: [], allTime: [] }
+        formMetricRows: { last7Days: [], last30Days: [], allTime: [] },
+        copyActivity: copyFormConfig
       })
     })
 

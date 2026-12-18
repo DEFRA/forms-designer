@@ -222,14 +222,14 @@ describe('metrics-copy-activity', () => {
 
   describe('mapCopyActivityTiles', () => {
     it('should leave the dates out when the date range is not known', () => {
-      const result = mapCopyActivityTiles(
-        config,
-        { fromDate: undefined, toDate: undefined },
-        'All time',
-        undefined,
-        undefined,
-        tilePeriodNames.allTime
-      )
+      const result = mapCopyActivityTiles(config, {
+        key: 'allTime',
+        title: 'All time',
+        dateRange: { fromDate: undefined, toDate: undefined },
+        currPeriod: undefined,
+        prevPeriod: undefined,
+        periodNames: tilePeriodNames.allTime
+      })
 
       expect(result.fromDate).toBeUndefined()
       expect(result.toDate).toBeUndefined()

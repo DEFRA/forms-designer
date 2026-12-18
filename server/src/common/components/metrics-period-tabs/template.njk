@@ -1,0 +1,25 @@
+{#
+  Tabs for each report period. Call with `{% call(period) appMetricsPeriodTabs() %}`: the caller
+  renders the panel for each period, and is given the period's `key` (e.g. 'last7Days', as used in
+  the view models), `label` and `timePeriodText` (e.g. 'in the last 7 days')
+#}
+{% from "govuk/components/tabs/macro.njk" import govukTabs %}
+
+{% set periods = [
+  { key: "last7Days", id: "last-7-days", label: "Last 7 days", timePeriodText: "in the last 7 days" },
+  { key: "last30Days", id: "last-30-days", label: "Last 30 days", timePeriodText: "in the last 30 days" },
+  { key: "allTime", id: "all-time", label: "All time", timePeriodText: "since private beta" }
+] %}
+
+{% set items = [] %}
+{% for period in periods %}
+  {% set itemCount = items.push({
+    label: period.label,
+    id: period.id,
+    panel: {
+      html: caller(period)
+    }
+  }) %}
+{% endfor %}
+
+{{ govukTabs({ items: items }) }}

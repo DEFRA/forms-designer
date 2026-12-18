@@ -1,17 +1,9 @@
 import { FormStatus } from '@defra/forms-model'
-import { startOfDay, subDays } from 'date-fns'
 
+import { FORM_NOT_FOUND } from '~/src/models/admin/metrics-constants.js'
 import {
-  ALL_TIME_TEXT,
-  FORM_NOT_FOUND,
-  LAST_30_DAYS_TEXT,
-  LAST_7_DAYS_TEXT,
-  SEVEN_DAYS,
-  THIRTY_DAYS
-} from '~/src/models/admin/metrics-constants.js'
-import {
-  createTile,
-  formatDateOrUndefined
+  mapFunctionalAreaTiles,
+  mapReportPeriods
 } from '~/src/models/admin/metrics-helper.js'
 
 /**
@@ -27,6 +19,11 @@ import {
  * @property {string} topFormTitle - title of the 'form copied from most often' tile
  * @property {string} subtitle - text underneath each period's title
  * @property {boolean} [splitBySourceStatus] - show a row per form and status of the form copied from (e.g. draft or live), instead of a row per form
+ * @property {string} copiedItemNoun - what is copied, e.g. 'page', used in the 'form copied from most often' tile
+ * @property {string} sectionDescription - text underneath the tiles' heading
+ * @property {string} tableTitle - heading of the table of forms copied from
+ * @property {string} tableDescription - text underneath the table heading
+ * @property {string} countColumnTitle - heading of the table's count column
  */
 
 /**
@@ -51,14 +48,15 @@ const SOURCE_STATUS_TEXT = {
 const UNKNOWN_SOURCE_STATUS_TEXT = 'Unknown'
 
 /**
- * @typedef {{ last7Days: CopyActivityFormRow[], last30Days: CopyActivityFormRow[], allTime: CopyActivityFormRow[] }} CopyActivityFormRows
+ * @typedef {ByReportPeriod<CopyActivityFormRow[]>} CopyActivityFormRows
  */
 
 /**
  * @param {CopyActivityConfig} config
  * @param {FunctionalAreaTotalsMetric} totals
- * @param {{ last7Days: PeriodName, last30Days: PeriodName, allTime: PeriodName }} tilePeriodNames
+ * @param {TilePeriodNames} tilePeriodNames
  * @param {CopyActivityFormRows} formRows - table rows for each period, most copied first
+ * @returns {ByReportPeriod<FormTilesView>}
  */
 export function mapCopyActivityMetrics(
   config,
@@ -66,45 +64,9 @@ export function mapCopyActivityMetrics(
   tilePeriodNames,
   formRows
 ) {
-  const reportMorning = startOfDay(totals.updatedAt)
-  const sevenDaysAgo = subDays(reportMorning, SEVEN_DAYS)
-  const thirtyDaysAgo = subDays(reportMorning, THIRTY_DAYS)
-
-  const last7Days = mapCopyActivityTiles(
-    config,
-    { fromDate: sevenDaysAgo, toDate: reportMorning },
-    LAST_7_DAYS_TEXT,
-    totals.last7Days,
-    totals.prev7Days,
-    tilePeriodNames.last7Days,
-    getTopFormRow(formRows.last7Days)
+  return mapReportPeriods(totals, tilePeriodNames, (period) =>
+    mapCopyActivityTiles(config, period, getTopFormRow(formRows[period.key]))
   )
-
-  const last30Days = mapCopyActivityTiles(
-    config,
-    { fromDate: thirtyDaysAgo, toDate: reportMorning },
-    LAST_30_DAYS_TEXT,
-    totals.last30Days,
-    totals.prev30Days,
-    tilePeriodNames.last30Days,
-    getTopFormRow(formRows.last30Days)
-  )
-
-  const allTime = mapCopyActivityTiles(
-    config,
-    { fromDate: totals.earliestDate, toDate: reportMorning },
-    ALL_TIME_TEXT,
-    totals.allTime,
-    totals.prevYear,
-    tilePeriodNames.allTime,
-    getTopFormRow(formRows.allTime)
-  )
-
-  return /** @type {{ last7Days: FormTilesView, last30Days: FormTilesView, allTime: FormTilesView }} */ ({
-    last7Days,
-    last30Days,
-    allTime
-  })
 }
 
 /**
@@ -237,16 +199,21 @@ export function mapCopyActivityFormRows(config, metrics) {
  * Adds the 'top form' count to a period: the count of the form copied from most often,
  * i.e. the count shown in the first row of that period's table
  * @param {CopyActivityConfig} config
- * @param { Partial<Record<FunctionalAreaMetricName, FunctionalAreaTotalMetric>> | undefined } period
- * @returns { Partial<Record<FunctionalAreaMetricName, FunctionalAreaTotalMetric>> | undefined }
+ * @param {PeriodCounts} period
+ * @returns {PeriodCounts}
  */
 export function withTopFormCount(config, period) {
   if (!period) {
     return period
   }
 
-  const countsPerForm = period[config.metricName]?.countsPerForm ?? {}
-  const topFormCount = Math.max(0, ...Object.values(countsPerForm))
+  const metric = /** @type { FunctionalAreaTotalMetric | undefined } */ (
+    period[config.metricName]
+  )
+  const topFormCount = Math.max(
+    0,
+    ...Object.values(metric?.countsPerForm ?? {})
+  )
 
   return {
     ...period,
@@ -256,58 +223,31 @@ export function withTopFormCount(config, period) {
 
 /**
  * @param {CopyActivityConfig} config
- * @param {{ fromDate: Date | undefined, toDate: Date | undefined }} dateRange
- * @param {string} title
- * @param { Partial<Record<FunctionalAreaMetricName, FunctionalAreaTotalMetric>> | undefined } currPeriod
- * @param { Partial<Record<FunctionalAreaMetricName, FunctionalAreaTotalMetric>> | undefined } prevPeriod
- * @param {PeriodName} periodNames
+ * @param {ReportPeriod} period
  * @param {CopyActivityFormRow} [topFormRow] - the form copied from most often in the period
  */
-export function mapCopyActivityTiles(
-  config,
-  dateRange,
-  title,
-  currPeriod,
-  prevPeriod,
-  periodNames,
-  topFormRow
-) {
-  const commonParams = {
-    currPeriod: withTopFormCount(config, currPeriod),
-    prevPeriod: withTopFormCount(config, prevPeriod),
-    periodNames,
-    classes: 'govuk-grid-column-one-half',
-    language: undefined
-  }
-  return /** @type {FormTilesView} */ ({
-    fromDate: formatDateOrUndefined(dateRange.fromDate),
-    toDate: formatDateOrUndefined(dateRange.toDate),
-    title,
-    subtitle: config.subtitle,
-    tiles: {
-      [config.metricName]: createTile(
-        config.title,
-        config.metricName,
-        commonParams
-      ),
-      [config.topFormMetricName]: {
-        ...createTile(
-          config.topFormTitle,
-          config.topFormMetricName,
-          commonParams
-        ),
-        topForm: topFormRow
-          ? {
-              name: topFormRow.formName,
-              organisation: topFormRow.organisation
-            }
-          : undefined
-      }
-    }
-  })
+export function mapCopyActivityTiles(config, period, topFormRow) {
+  const view = mapFunctionalAreaTiles(
+    {
+      ...period,
+      currPeriod: withTopFormCount(config, period.currPeriod),
+      prevPeriod: withTopFormCount(config, period.prevPeriod)
+    },
+    config.subtitle,
+    [
+      { metricName: config.metricName, title: config.title },
+      { metricName: config.topFormMetricName, title: config.topFormTitle }
+    ]
+  )
+
+  view.tiles[config.topFormMetricName].topForm = topFormRow
+    ? { name: topFormRow.formName, organisation: topFormRow.organisation }
+    : undefined
+
+  return view
 }
 
 /**
  * @import { FormOverviewMetric, FunctionalAreaMetricName, FunctionalAreaTotalMetric, FunctionalAreaTotalsMetric } from '@defra/forms-model'
- * @import { FormTilesView, PeriodName } from '~/src/models/admin/metrics-types.js'
+ * @import { ByReportPeriod, FormTilesView, PeriodCounts, ReportPeriod, TilePeriodNames } from '~/src/models/admin/metrics-types.js'
  */

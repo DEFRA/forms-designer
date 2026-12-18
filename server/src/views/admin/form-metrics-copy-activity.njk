@@ -1,0 +1,28 @@
+{#
+  A 'copy' activity tab, such as copy page or copy form. `model.copyActivity` is the
+  activity's config (see CopyActivityConfig), which holds its titles and text
+#}
+{% extends "layouts/form-metrics.njk" %}
+
+{% from "metrics-period-tabs/macro.njk" import appMetricsPeriodTabs %}
+{% from "metrics-form-table/macro.njk" import appMetricsFormTable %}
+{% from "metrics-copy-activity/macro.njk" import appMetricsCopyActivity %}
+
+{% set copyActivity = model.copyActivity %}
+
+{% set columns = [{ text: "Organisation", key: "organisation" }] %}
+{% if copyActivity.splitBySourceStatus %}
+  {% set columnCount = columns.push({ text: "Source", key: "status" }) %}
+{% endif %}
+{% set columnCount = columns.push({ text: copyActivity.countColumnTitle, key: "count", format: "count", sort: "descending" }) %}
+
+{% block metricsContent %}
+  {% call(period) appMetricsPeriodTabs() %}
+    {{ appMetricsCopyActivity(model.overviewMetrics[period.key], copyActivity) }}
+    {{ appMetricsFormTable({
+      heading: copyActivity.tableTitle + " " + period.timePeriodText,
+      rows: model.formMetricRows[period.key],
+      columns: columns
+    }) }}
+  {% endcall %}
+{% endblock %}

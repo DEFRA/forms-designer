@@ -60,7 +60,12 @@ describe('metrics-copy-page', () => {
       topFormMetricName: CopyPageMetricName.CopyPageTopForm,
       title: 'Pages copied',
       topFormTitle: 'Form copied from most often',
-      subtitle: expect.stringContaining('how many pages people copied')
+      subtitle: expect.stringContaining('how many pages people copied'),
+      copiedItemNoun: 'page',
+      sectionDescription: expect.stringContaining('Copy page'),
+      tableTitle: 'Forms that pages were copied from',
+      tableDescription: expect.stringContaining('copied at least one page'),
+      countColumnTitle: 'Pages copied'
     })
   })
 

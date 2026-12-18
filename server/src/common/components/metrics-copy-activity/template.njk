@@ -1,0 +1,47 @@
+{#
+  Tiles for a 'copy' activity period, such as copy page or copy form.
+  params - the period's tiles view
+  copyActivity - the copy activity's config, see CopyActivityConfig
+#}
+{% from "metrics-tile/macro.njk" import appMetricsTile %}
+{% from "metrics-tile-label/macro.njk" import appMetricsTileLabel %}
+{% from "metrics-period-header/macro.njk" import appMetricsPeriodHeader %}
+
+{% set topFormTile = params.tiles[copyActivity.topFormMetricName] %}
+
+<div class="govuk-!-margin-bottom-6">
+  {{ appMetricsPeriodHeader(params) }}
+
+  <div class="govuk-!-margin-bottom-4">
+    <h2 class="govuk-heading-m govuk-!-margin-bottom-2">{{ copyActivity.title }}</h2>
+    <p class="govuk-body govuk-!-margin-bottom-4">{{ copyActivity.sectionDescription }}</p>
+  </div>
+
+  <div class="govuk-grid-row">
+    {{ appMetricsTile(params.tiles[copyActivity.metricName]) }}
+
+    <div class="govuk-grid-column-one-half" data-testid="headline-column-form-copied-from-most-often">
+      <div class="app-metric-tile">
+        <div class="app-c-big-number">
+          {{ appMetricsTileLabel(topFormTile) }}
+          {% if topFormTile.topForm %}
+            <span class="app-metric-tile__form-name">{{ topFormTile.topForm.name }}</span>
+            <p class="govuk-body govuk-!-margin-bottom-2">
+              <strong>{{ topFormTile.count | formatNumber }}</strong> {{ copyActivity.copiedItemNoun }}{{ 's' if topFormTile.count !== 1 }} copied
+              <span aria-hidden="true">&middot;</span>
+              {{ topFormTile.topForm.organisation }}
+            </p>
+          {% else %}
+            <span class="app-metric-tile__form-name">No {{ copyActivity.copiedItemNoun }}s copied</span>
+          {% endif %}
+        </div>
+        <p class="govuk-body-xs app-metric-caption">{{ topFormTile.strapline }}</p>
+      </div>
+    </div>
+  </div>
+
+  <div class="govuk-!-margin-bottom-8">
+    <h2 class="govuk-heading-m govuk-!-margin-bottom-2">{{ copyActivity.tableTitle }}</h2>
+    <p class="govuk-body govuk-!-margin-bottom-4">{{ copyActivity.tableDescription }}</p>
+  </div>
+</div>

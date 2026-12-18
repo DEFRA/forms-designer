@@ -1,62 +1,38 @@
 import { CopyAnswersMetricName } from '@defra/forms-model'
-import { startOfDay, subDays } from 'date-fns'
 
 import {
-  ALL_TIME_TEXT,
   COPY_ANSWERS_FORMS_SUB_TITLE,
   COPY_ANSWERS_FORMS_TITLE,
-  COPY_ANSWERS_SUBMISSIONS_TITLE,
-  LAST_30_DAYS_TEXT,
-  LAST_7_DAYS_TEXT,
-  SEVEN_DAYS,
-  THIRTY_DAYS
+  COPY_ANSWERS_SUBMISSIONS_TITLE
 } from '~/src/models/admin/metrics-constants.js'
-import {
-  createTile,
-  formatDateOrUndefined
-} from '~/src/models/admin/metrics-helper.js'
+import { mapFunctionalAreaMetrics } from '~/src/models/admin/metrics-helper.js'
+
+/**
+ * Tiles shown on the copy answers tab
+ * @type {TileDefinition[]}
+ */
+export const COPY_ANSWERS_TILES = [
+  {
+    metricName: CopyAnswersMetricName.CopyAnswersForm,
+    title: COPY_ANSWERS_FORMS_TITLE
+  },
+  {
+    metricName: CopyAnswersMetricName.CopyAnswersSubmission,
+    title: COPY_ANSWERS_SUBMISSIONS_TITLE
+  }
+]
 
 /**
  * @param {FunctionalAreaTotalsMetric} totals
- * @param {{ last7Days: PeriodName, last30Days: PeriodName, allTime: PeriodName }} tilePeriodNames
+ * @param {TilePeriodNames} tilePeriodNames
  */
 export function mapCopyAnswersMetrics(totals, tilePeriodNames) {
-  const reportMorning = startOfDay(totals.updatedAt)
-  const sevenDaysAgo = subDays(reportMorning, SEVEN_DAYS)
-  const thirtyDaysAgo = subDays(reportMorning, THIRTY_DAYS)
-
-  const last7Days = mapCopyAnswersTiles(
-    { fromDate: sevenDaysAgo, toDate: reportMorning },
-    LAST_7_DAYS_TEXT,
+  return mapFunctionalAreaMetrics(
+    totals,
+    tilePeriodNames,
     COPY_ANSWERS_FORMS_SUB_TITLE,
-    totals.last7Days,
-    totals.prev7Days,
-    tilePeriodNames.last7Days
+    COPY_ANSWERS_TILES
   )
-
-  const last30Days = mapCopyAnswersTiles(
-    { fromDate: thirtyDaysAgo, toDate: reportMorning },
-    LAST_30_DAYS_TEXT,
-    COPY_ANSWERS_FORMS_SUB_TITLE,
-    totals.last30Days,
-    totals.prev30Days,
-    tilePeriodNames.last30Days
-  )
-
-  const allTime = mapCopyAnswersTiles(
-    { fromDate: totals.earliestDate, toDate: reportMorning },
-    ALL_TIME_TEXT,
-    COPY_ANSWERS_FORMS_SUB_TITLE,
-    totals.allTime,
-    totals.prevYear,
-    tilePeriodNames.allTime
-  )
-
-  return /** @type {{ last7Days: FormTilesView, last30Days: FormTilesView, allTime: FormTilesView }} */ ({
-    last7Days,
-    last30Days,
-    allTime
-  })
 }
 
 /**
@@ -85,49 +61,6 @@ export function mapCopyAnswersFormRows(metrics) {
 }
 
 /**
- * @param {{ fromDate: Date | undefined, toDate: Date | undefined }} dateRange
- * @param {string} title
- * @param { string | undefined } subtitle
- * @param { Record<FunctionalAreaMetricName, { count?: number }> | undefined } currPeriod
- * @param { Record<FunctionalAreaMetricName, { count?: number }> | undefined } prevPeriod
- * @param {PeriodName} periodNames
- */
-export function mapCopyAnswersTiles(
-  dateRange,
-  title,
-  subtitle,
-  currPeriod,
-  prevPeriod,
-  periodNames
-) {
-  const commonParams = {
-    currPeriod,
-    prevPeriod,
-    periodNames,
-    classes: 'govuk-grid-column-one-half',
-    language: undefined
-  }
-  return /** @type {FormTilesView} */ ({
-    fromDate: formatDateOrUndefined(dateRange.fromDate),
-    toDate: formatDateOrUndefined(dateRange.toDate),
-    title,
-    subtitle,
-    tiles: {
-      [CopyAnswersMetricName.CopyAnswersForm]: createTile(
-        COPY_ANSWERS_FORMS_TITLE,
-        CopyAnswersMetricName.CopyAnswersForm,
-        commonParams
-      ),
-      [CopyAnswersMetricName.CopyAnswersSubmission]: createTile(
-        COPY_ANSWERS_SUBMISSIONS_TITLE,
-        CopyAnswersMetricName.CopyAnswersSubmission,
-        commonParams
-      )
-    }
-  })
-}
-
-/**
- * @import { FormOverviewMetric, FunctionalAreaMetricName, FunctionalAreaTotalsMetric } from '@defra/forms-model'
- * @import { FormTilesView, PeriodName, TableRowMetric } from '~/src/models/admin/metrics-types.js'
+ * @import { FormOverviewMetric, FunctionalAreaTotalsMetric } from '@defra/forms-model'
+ * @import { TableRowMetric, TileDefinition, TilePeriodNames } from '~/src/models/admin/metrics-types.js'
  */

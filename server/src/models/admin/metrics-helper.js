@@ -18,6 +18,8 @@ import {
 } from '~/src/models/admin/metrics-constants.js'
 import { MetricsTileConfig } from '~/src/models/admin/metrics-tile-config.js'
 
+export const HALF_WIDTH_TILE_CLASSES = 'govuk-grid-column-one-half'
+
 const formStructureMetricNames =
   /** @type {Partial<Record<string, string>>} */ ({
     pages: 'Pages per form',
@@ -344,111 +346,173 @@ export function createTile(title, metricName, commonParams, options) {
 }
 
 /**
- * @param {{ fromDate: Date | undefined, toDate: Date | undefined }} dateRange
- * @param {string} title
- * @param { Record<FormMetricName, { count?: number }> | undefined } currPeriod
- * @param { Record<FormMetricName, { count?: number }> | undefined } prevPeriod
- * @param {PeriodName} periodNames
- * @param { string | undefined } language
+ * Tiles shown on the form activity tab, in display order
+ * @type {TileDefinition[]}
  */
-export function mapOverviewTiles(
-  dateRange,
-  title,
-  currPeriod,
-  prevPeriod,
-  periodNames,
-  language
-) {
-  const commonParams = {
-    currPeriod,
-    prevPeriod,
-    periodNames,
-    language
+const OVERVIEW_TILES = [
+  {
+    metricName: FormMetricName.NewFormsCreated,
+    title: NEW_FORMS_CREATED_TITLE
+  },
+  {
+    metricName: FormMetricName.FormsFirstPublished,
+    title: FORMS_FIRST_PUBLISHED_TITLE
+  },
+  {
+    metricName: FormMetricName.FormsRePublished,
+    title: FORMS_REPUBLISHED_TITLE
+  },
+  { metricName: FormMetricName.Submissions, title: FORM_SUBMISSIONS_TITLE },
+  { metricName: FormMetricName.FormsInDraft, title: FORMS_IN_DRAFT_TITLE },
+  {
+    metricName: FormMetricName.TimeToPublish,
+    title: TIME_TO_PUBLISH_TITLE,
+    options: { units: 'days' }
   }
+]
+
+/**
+ * Creates a tile for each definition, keyed by metric name
+ * @param {TileDefinition[]} tileDefinitions
+ * @param {Parameters<typeof createTile>[2]} commonParams
+ * @returns {Partial<Record<FormMetricName | FunctionalAreaMetricName, MetricsTile>>}
+ */
+export function createTiles(tileDefinitions, commonParams) {
+  return Object.fromEntries(
+    tileDefinitions.map(({ metricName, title, options }) => [
+      metricName,
+      createTile(title, metricName, commonParams, options)
+    ])
+  )
+}
+
+/**
+ * Creates the view of a report period: its dates, title and tiles
+ * @param {ReportPeriod} period
+ * @param { string | undefined } subtitle
+ * @param {Partial<Record<FormMetricName | FunctionalAreaMetricName, MetricsTile>>} tiles
+ */
+export function createTilesView(period, subtitle, tiles) {
   return /** @type {FormTilesView} */ ({
-    fromDate: formatDateOrUndefined(dateRange.fromDate),
-    toDate: formatDateOrUndefined(dateRange.toDate),
-    title,
-    tiles: {
-      [FormMetricName.NewFormsCreated]: createTile(
-        NEW_FORMS_CREATED_TITLE,
-        FormMetricName.NewFormsCreated,
-        commonParams
-      ),
-      [FormMetricName.FormsFirstPublished]: createTile(
-        FORMS_FIRST_PUBLISHED_TITLE,
-        FormMetricName.FormsFirstPublished,
-        commonParams
-      ),
-      [FormMetricName.FormsRePublished]: createTile(
-        FORMS_REPUBLISHED_TITLE,
-        FormMetricName.FormsRePublished,
-        commonParams
-      ),
-      [FormMetricName.Submissions]: createTile(
-        FORM_SUBMISSIONS_TITLE,
-        FormMetricName.Submissions,
-        commonParams
-      ),
-      [FormMetricName.FormsInDraft]: createTile(
-        FORMS_IN_DRAFT_TITLE,
-        FormMetricName.FormsInDraft,
-        commonParams
-      ),
-      [FormMetricName.TimeToPublish]: createTile(
-        TIME_TO_PUBLISH_TITLE,
-        FormMetricName.TimeToPublish,
-        commonParams,
-        {
-          units: 'days'
-        }
-      )
-    }
+    fromDate: formatDateOrUndefined(period.dateRange.fromDate),
+    toDate: formatDateOrUndefined(period.dateRange.toDate),
+    title: period.title,
+    subtitle,
+    tiles
   })
 }
 
 /**
- * @param {FormTotalsMetric} totals
- * @param {{ last7Days: PeriodName, last30Days: PeriodName, allTime: PeriodName }} tilePeriodNames
+ * Splits the totals into report periods (last 7 days, last 30 days and all time), and maps each one
+ * @template R
+ * @param {FormTotalsMetric | FunctionalAreaTotalsMetric} totals
+ * @param {TilePeriodNames} tilePeriodNames
+ * @param {(period: ReportPeriod) => R} mapPeriod
+ * @returns {ByReportPeriod<R>}
+ */
+export function mapReportPeriods(totals, tilePeriodNames, mapPeriod) {
+  const reportMorning = startOfDay(totals.updatedAt)
+
+  return {
+    last7Days: mapPeriod({
+      key: 'last7Days',
+      title: LAST_7_DAYS_TEXT,
+      dateRange: {
+        fromDate: subDays(reportMorning, SEVEN_DAYS),
+        toDate: reportMorning
+      },
+      currPeriod: totals.last7Days,
+      prevPeriod: totals.prev7Days,
+      periodNames: tilePeriodNames.last7Days
+    }),
+    last30Days: mapPeriod({
+      key: 'last30Days',
+      title: LAST_30_DAYS_TEXT,
+      dateRange: {
+        fromDate: subDays(reportMorning, THIRTY_DAYS),
+        toDate: reportMorning
+      },
+      currPeriod: totals.last30Days,
+      prevPeriod: totals.prev30Days,
+      periodNames: tilePeriodNames.last30Days
+    }),
+    allTime: mapPeriod({
+      key: 'allTime',
+      title: ALL_TIME_TEXT,
+      dateRange: { fromDate: totals.earliestDate, toDate: reportMorning },
+      currPeriod: totals.allTime,
+      prevPeriod: totals.prevYear,
+      periodNames: tilePeriodNames.allTime
+    })
+  }
+}
+
+/**
+ * @param {ReportPeriod} period
  * @param { string | undefined } language
  */
+export function mapOverviewTiles(period, language) {
+  return createTilesView(
+    period,
+    undefined,
+    createTiles(OVERVIEW_TILES, {
+      currPeriod: period.currPeriod,
+      prevPeriod: period.prevPeriod,
+      periodNames: period.periodNames,
+      language
+    })
+  )
+}
+
+/**
+ * @param {FormTotalsMetric} totals
+ * @param {TilePeriodNames} tilePeriodNames
+ * @param { string | undefined } language
+ * @returns {ByReportPeriod<FormTilesView>}
+ */
 export function mapTotalMetrics(totals, tilePeriodNames, language) {
-  const reportMorning = startOfDay(totals.updatedAt)
-  const sevenDaysAgo = subDays(reportMorning, SEVEN_DAYS)
-  const thirtyDaysAgo = subDays(reportMorning, THIRTY_DAYS)
-
-  const last7Days = mapOverviewTiles(
-    { fromDate: sevenDaysAgo, toDate: reportMorning },
-    LAST_7_DAYS_TEXT,
-    totals.last7Days,
-    totals.prev7Days,
-    tilePeriodNames.last7Days,
-    language
+  return mapReportPeriods(totals, tilePeriodNames, (period) =>
+    mapOverviewTiles(period, language)
   )
+}
 
-  const last30Days = mapOverviewTiles(
-    { fromDate: thirtyDaysAgo, toDate: reportMorning },
-    LAST_30_DAYS_TEXT,
-    totals.last30Days,
-    totals.prev30Days,
-    tilePeriodNames.last30Days,
-    language
+/**
+ * Maps a report period of a functional area (e.g. sign-in) to half-width tiles
+ * @param {ReportPeriod} period
+ * @param { string | undefined } subtitle
+ * @param {TileDefinition[]} tileDefinitions
+ */
+export function mapFunctionalAreaTiles(period, subtitle, tileDefinitions) {
+  return createTilesView(
+    period,
+    subtitle,
+    createTiles(tileDefinitions, {
+      currPeriod: period.currPeriod,
+      prevPeriod: period.prevPeriod,
+      periodNames: period.periodNames,
+      classes: HALF_WIDTH_TILE_CLASSES,
+      language: undefined
+    })
   )
+}
 
-  const allTime = mapOverviewTiles(
-    { fromDate: totals.earliestDate, toDate: reportMorning },
-    ALL_TIME_TEXT,
-    totals.allTime,
-    totals.prevYear,
-    tilePeriodNames.allTime,
-    language
+/**
+ * Maps every report period of a functional area (e.g. sign-in) to half-width tiles
+ * @param {FunctionalAreaTotalsMetric} totals
+ * @param {TilePeriodNames} tilePeriodNames
+ * @param { string | undefined } subtitle
+ * @param {TileDefinition[]} tileDefinitions
+ * @returns {ByReportPeriod<FormTilesView>}
+ */
+export function mapFunctionalAreaMetrics(
+  totals,
+  tilePeriodNames,
+  subtitle,
+  tileDefinitions
+) {
+  return mapReportPeriods(totals, tilePeriodNames, (period) =>
+    mapFunctionalAreaTiles(period, subtitle, tileDefinitions)
   )
-
-  return /** @type {{ last7Days: FormTilesView, last30Days: FormTilesView, allTime: FormTilesView }} */ ({
-    last7Days,
-    last30Days,
-    allTime
-  })
 }
 
 /**
@@ -460,6 +524,6 @@ export function formatDateOrUndefined(inDate) {
 }
 
 /**
- * @import { FormOverviewMetric, FormTotalsMetric, FunctionalAreaMetricName } from '@defra/forms-model'
- * @import { ComponentUsageFeature, ComponentUsageFormStructure, ComponentUsageQuestionType, FormTilesView, MetricsTile, PeriodName, TableRowMetric } from '~/src/models/admin/metrics-types.js'
+ * @import { FormOverviewMetric, FormTotalsMetric, FunctionalAreaMetricName, FunctionalAreaTotalsMetric } from '@defra/forms-model'
+ * @import { ByReportPeriod, ComponentUsageFeature, ComponentUsageFormStructure, ComponentUsageQuestionType, FormTilesView, MetricsTile, PeriodName, ReportPeriod, TileDefinition, TilePeriodNames, TableRowMetric } from '~/src/models/admin/metrics-types.js'
  */

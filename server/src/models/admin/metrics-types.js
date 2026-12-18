@@ -12,6 +12,45 @@
  */
 
 /**
+ * A value for each of the report periods shown as tabs on the metrics pages
+ * @template T
+ * @typedef {{ last7Days: T, last30Days: T, allTime: T }} ByReportPeriod
+ */
+
+/**
+ * @typedef {ByReportPeriod<PeriodName>} TilePeriodNames
+ */
+
+/**
+ * @typedef {object} DateRange
+ * @property { Date | undefined } fromDate - start of the period
+ * @property { Date | undefined } toDate - end of the period
+ */
+
+/**
+ * @typedef { Partial<Record<FormMetricName | FunctionalAreaMetricName, { count?: number }>> | undefined } PeriodCounts
+ */
+
+/**
+ * One report period (e.g. the last 7 days), with its counts and the counts of the period before it
+ * @typedef {object} ReportPeriod
+ * @property {keyof ByReportPeriod<unknown>} key - which report period this is
+ * @property {string} title - title for the period, e.g. 'Last 7 days'
+ * @property {DateRange} dateRange - dates the period covers
+ * @property {PeriodCounts} currPeriod - counts for the period
+ * @property {PeriodCounts} prevPeriod - counts for the period before, to compare against
+ * @property {PeriodName} periodNames - names used in tile text and drilldown links
+ */
+
+/**
+ * Defines a tile to show for a metric
+ * @typedef {object} TileDefinition
+ * @property { FormMetricName | FunctionalAreaMetricName } metricName - metric the tile shows
+ * @property {string} title - title for the tile
+ * @property {{ units?: string, invertColours?: boolean }} [options] - display options
+ */
+
+/**
  * @typedef {object} FilterCriteria
  * @property {string} [searchText] - text to look for
  * @property {string[]} [status] - allowable statuses

@@ -2,10 +2,12 @@ import {
   CopyFormMetricName,
   FormMetricName,
   FormMetricType,
-  FormStatus
+  FormStatus,
+  SigninMetricName
 } from '@defra/forms-model'
 
 import {
+  HALF_WIDTH_TILE_CLASSES,
   buildAriaLabel,
   buildChangePhrase,
   calcChangePercentage,
@@ -13,14 +15,18 @@ import {
   componentUsageFeatures,
   componentUsageFormStructures,
   componentUsageQuestionTypes,
+  createTiles,
+  mapFunctionalAreaMetrics,
   mapOverviewMetrics,
   mapOverviewTiles,
   mapQuestionTypes,
+  mapReportPeriods,
   mapTotalMetrics,
   oneDecimalPlace,
   pluraliseNoun
 } from '~/src/models/admin/metrics-helper.js'
 import { MetricsTileConfig } from '~/src/models/admin/metrics-tile-config.js'
+import { tilePeriodNames } from '~/src/models/admin/metrics.js'
 
 describe('metrics model', () => {
   describe('buildAriaLabel', () => {
@@ -368,11 +374,14 @@ describe('metrics model', () => {
       }
 
       const result = mapOverviewTiles(
-        { fromDate: undefined, toDate: undefined },
-        'Custom period',
-        undefined,
-        undefined,
-        periodNames,
+        {
+          key: 'allTime',
+          title: 'Custom period',
+          dateRange: { fromDate: undefined, toDate: undefined },
+          currPeriod: undefined,
+          prevPeriod: undefined,
+          periodNames
+        },
         undefined
       )
 
@@ -570,8 +579,126 @@ describe('metrics model', () => {
       expect(result.strapline).toBe('1 more copy  than last week')
     })
   })
+
+  describe('mapReportPeriods', () => {
+    it('should give each period its dates, counts and period names', () => {
+      const totals = /** @type {FunctionalAreaTotalsMetric} */ (
+        /** @type {unknown} */ ({
+          updatedAt: new Date('2026-01-15T12:30:00.000Z'),
+          earliestDate: new Date('2025-12-01T12:30:00.000Z'),
+          last7Days: { a: 1 },
+          prev7Days: { a: 2 },
+          last30Days: { a: 3 },
+          prev30Days: { a: 4 },
+          allTime: { a: 5 },
+          prevYear: { a: 6 }
+        })
+      )
+
+      const result = mapReportPeriods(totals, tilePeriodNames, (period) => ({
+        ...period,
+        fromDate: period.dateRange.fromDate?.toISOString(),
+        toDate: period.dateRange.toDate?.toISOString()
+      }))
+
+      expect(result.last7Days).toMatchObject({
+        key: 'last7Days',
+        title: 'Last 7 days',
+        currPeriod: { a: 1 },
+        prevPeriod: { a: 2 },
+        periodNames: tilePeriodNames.last7Days
+      })
+      expect(result.last30Days).toMatchObject({
+        key: 'last30Days',
+        title: 'Last 30 days',
+        currPeriod: { a: 3 },
+        prevPeriod: { a: 4 },
+        periodNames: tilePeriodNames.last30Days
+      })
+      expect(result.allTime).toMatchObject({
+        key: 'allTime',
+        title: 'All time',
+        currPeriod: { a: 5 },
+        prevPeriod: { a: 6 },
+        periodNames: tilePeriodNames.allTime,
+        fromDate: '2025-12-01T12:30:00.000Z'
+      })
+      expect(result.last7Days.toDate).toBe(result.allTime.toDate)
+      expect(
+        new Date(String(result.last7Days.toDate)).getTime() -
+          new Date(String(result.last7Days.fromDate)).getTime()
+      ).toBe(7 * 24 * 60 * 60 * 1000)
+    })
+  })
+
+  describe('createTiles', () => {
+    it('should create a tile for each definition, keyed by metric name', () => {
+      const tiles = createTiles(
+        [
+          { metricName: SigninMetricName.Registration, title: 'Registrations' },
+          {
+            metricName: SigninMetricName.TooManyCodeRequests,
+            title: 'Too many',
+            options: { invertColours: true }
+          }
+        ],
+        {
+          currPeriod: { [SigninMetricName.TooManyCodeRequests]: { count: 2 } },
+          prevPeriod: undefined,
+          periodNames: tilePeriodNames.last7Days,
+          language: undefined
+        }
+      )
+
+      expect(Object.keys(tiles)).toEqual([
+        SigninMetricName.Registration,
+        SigninMetricName.TooManyCodeRequests
+      ])
+      expect(tiles[SigninMetricName.Registration]).toMatchObject({
+        title: 'Registrations',
+        count: 0
+      })
+      expect(tiles[SigninMetricName.TooManyCodeRequests]).toMatchObject({
+        title: 'Too many',
+        count: 2,
+        invertDirectionColours: true
+      })
+    })
+  })
+
+  describe('mapFunctionalAreaMetrics', () => {
+    it('should map each period to half-width tiles with the subtitle', () => {
+      const totals = /** @type {FunctionalAreaTotalsMetric} */ (
+        /** @type {unknown} */ ({
+          updatedAt: new Date('2026-01-15T12:30:00.000Z'),
+          last7Days: { [SigninMetricName.Registration]: { count: 4 } }
+        })
+      )
+
+      const result = mapFunctionalAreaMetrics(
+        totals,
+        tilePeriodNames,
+        'A subtitle',
+        [{ metricName: SigninMetricName.Registration, title: 'Registrations' }]
+      )
+
+      expect(result.last7Days).toMatchObject({
+        fromDate: '8 January 2026',
+        toDate: '15 January 2026',
+        title: 'Last 7 days',
+        subtitle: 'A subtitle',
+        tiles: {
+          [SigninMetricName.Registration]: {
+            count: 4,
+            classes: HALF_WIDTH_TILE_CLASSES
+          }
+        }
+      })
+      expect(result.allTime.fromDate).toBeUndefined()
+    })
+  })
 })
 
 /**
- * @import { FormOverviewMetric, FormTotalsMetric } from '@defra/forms-model'
+ * @import { FormOverviewMetric, FormTotalsMetric, FunctionalAreaTotalsMetric } from '@defra/forms-model'
  */

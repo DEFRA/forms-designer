@@ -1,0 +1,11 @@
+{% if params.tooltip %}
+  <span class="app-c-big-number__label">
+    <span class="app-metric-tooltip tooltip" tabindex="0" aria-describedby="{{ params.tooltip.id }}">
+      {{ params.title }}
+      <span class="tooltiptext" id="{{ params.tooltip.id }}" role="tooltip">
+        {{ params.tooltip.text }}</span>
+    </span>
+  </span>
+{% else %}
+  <span class="app-c-big-number__label">{{ params.title }}</span>
+{% endif %}

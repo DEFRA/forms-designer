@@ -1,0 +1,7 @@
+<span class="govuk-caption-m">{{ params.fromDate }} to {{ params.toDate }}</span>
+
+<h2 class="govuk-heading-l{{ ' govuk-!-margin-bottom-1' if params.subtitle }}">{{ params.title }}</h2>
+
+{% if params.subtitle %}
+  <p class="govuk-body">{{ params.subtitle }}</p>
+{% endif %}

@@ -1,0 +1,32 @@
+{#
+  Shared layout for the form metrics tabs: page body, then the metrics tab navigation, then the tab's content.
+  Child templates can set `metricsNavigationClasses` to change the spacing around the navigation,
+  and override the `metricsBeforeNavigation` and `metricsContent` blocks.
+#}
+{% extends "layouts/page.njk" %}
+
+{% from "page-body/macro.njk" import appPageBody %}
+{% from "page-navigation/macro.njk" import appPageNavigation %}
+
+{% set mainClasses = "govuk-main-wrapper--masthead" %}
+
+{% block content %}
+  {% call appPageBody({
+    heading: pageHeading,
+    caption: caption,
+    useNewMasthead: true,
+    classes: "govuk-grid-column-full",
+    backLink: backLink
+  }) %}
+
+    {% block metricsBeforeNavigation %}{% endblock %}
+
+    {{ appPageNavigation({
+      extraClasses: metricsNavigationClasses | default("govuk-!-margin-bottom-8 govuk-!-margin-top-4"),
+      navItems: metricsTabs
+    }) }}
+
+    {% block metricsContent %}{% endblock %}
+
+  {% endcall %}
+{% endblock %}

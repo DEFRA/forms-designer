@@ -370,6 +370,94 @@ describe('Form metrics routes', () => {
         )
       })
 
+      test.each([
+        {
+          tab: 'copy-page',
+          area: FunctionalAreaType.CopyPage,
+          metricName: 'CopyPage',
+          heading: 'Forms that pages were copied from in the last 7 days',
+          countColumn: 'Pages copied',
+          topFormText: '<strong>3</strong> pages copied',
+          hasSourceColumn: false
+        },
+        {
+          tab: 'copy-form',
+          area: FunctionalAreaType.CopyForm,
+          metricName: 'CopyForm',
+          heading: 'Forms that were copied in the last 7 days',
+          countColumn: 'Times copied',
+          topFormText: '<strong>3</strong> forms copied',
+          hasSourceColumn: true
+        }
+      ])(
+        'should request and render $tab metrics using the shared copy activity view',
+        async ({
+          tab,
+          area,
+          metricName,
+          heading,
+          countColumn,
+          topFormText,
+          hasSourceColumn
+        }) => {
+          const totals = /** @type {FunctionalAreaTotalsMetric} */ (
+            /** @type {unknown} */ ({
+              updatedAt: new Date('2026-01-01T00:00:00.000Z'),
+              last7Days: {
+                [metricName]: {
+                  count: 3,
+                  countsPerForm: { 'form-1': 3 },
+                  countsPerFormStatus: { 'form-1': { live: 3 } }
+                }
+              },
+              prev7Days: {},
+              last30Days: {},
+              prev30Days: {},
+              allTime: {},
+              prevYear: {}
+            })
+          )
+          const overview = /** @type {FormOverviewMetric[]} */ (
+            /** @type {unknown} */ ([
+              {
+                formId: 'form-1',
+                formStatus: FormStatus.Live,
+                summaryMetrics: {
+                  name: 'Copied form',
+                  slug: 'copied-form',
+                  organisation: 'Copy org'
+                }
+              }
+            ])
+          )
+          jest
+            .mocked(getFunctionalAreaMetrics)
+            .mockResolvedValueOnce({ totals, overview })
+
+          const { response, container } = await renderResponse(server, {
+            method: 'get',
+            url: `/admin/form-metrics/${tab}/all`,
+            auth
+          })
+
+          expect(response.statusCode).toBe(StatusCodes.OK)
+          expect(getFunctionalAreaMetrics).toHaveBeenCalledWith(area)
+          expect(
+            container.getByRole('heading', { level: 2, name: heading })
+          ).toBeInTheDocument()
+          expect(
+            container.getAllByRole('columnheader', { name: countColumn })
+          ).toHaveLength(3)
+          expect(
+            container.queryAllByRole('columnheader', { name: 'Source' })
+          ).toHaveLength(hasSourceColumn ? 3 : 0)
+          expect(
+            container.getAllByRole('link', { name: 'Copied form' })
+          ).toHaveLength(1)
+          expect(response.result).toContain(topFormText)
+        }
+      )
+
       test('should redirect unknown metrics tabs to form activity', async () => {
         const { response } = await renderResponse(server, {
           method: 'get',
