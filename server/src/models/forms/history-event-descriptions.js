@@ -85,31 +85,14 @@ function buildMultiFieldDescription(data, fields, groupWord = '') {
  * @returns {string}
  */
 function buildFormCreatedDescription(data) {
-  const parts = []
   const typedData =
     /** @type {import('@defra/forms-model').FormCreatedMessageData} */ (data)
 
-  if (typedData.title) {
-    parts.push(`Created a new form named '${typedData.title}' with:`)
-  }
+  const summary = typedData.title
+    ? `Created a new form named '${typedData.title}' with:`
+    : ''
 
-  const details = []
-  if (typedData.organisation) {
-    details.push(`the lead organisation as '${typedData.organisation}'`)
-  }
-  if (typedData.teamName) {
-    details.push(`the team name as '${typedData.teamName}'`)
-  }
-  if (typedData.teamEmail) {
-    details.push(`the shared team email address as '${typedData.teamEmail}'`)
-  }
-
-  if (details.length > 0) {
-    const bulletList = details.map((d) => `• ${d}`).join('\n')
-    return `${parts.join('')}\n\n${bulletList}`
-  }
-
-  return parts.join('')
+  return buildFormMetadataDescription(summary, typedData)
 }
 
 /**
@@ -118,33 +101,41 @@ function buildFormCreatedDescription(data) {
  * @returns {string}
  */
 function buildFormCopiedDescription(data) {
-  const parts = []
   const typedData =
     /** @type {import('@defra/forms-model').FormCopiedMessageData} */ (data)
 
-  if (typedData.title && typedData.sourceTitle) {
-    parts.push(
-      `Created a new form name '${typedData.title}' as a copy of '${typedData.sourceTitle}' with:`
-    )
-  }
+  const summary =
+    typedData.title && typedData.sourceTitle
+      ? `Created a new form name '${typedData.title}' as a copy of '${typedData.sourceTitle}' with:`
+      : ''
 
+  return buildFormMetadataDescription(summary, typedData)
+}
+
+/**
+ * Builds a description for form metadata
+ * @param {string} summary
+ * @param {{ organisation?: string, teamName?: string, teamEmail?: string }} data
+ * @returns {string}
+ */
+function buildFormMetadataDescription(summary, data) {
   const details = []
-  if (typedData.organisation) {
-    details.push(`the lead organisation as '${typedData.organisation}'`)
+  if (data.organisation) {
+    details.push(`the lead organisation as '${data.organisation}'`)
   }
-  if (typedData.teamName) {
-    details.push(`the team name as '${typedData.teamName}'`)
+  if (data.teamName) {
+    details.push(`the team name as '${data.teamName}'`)
   }
-  if (typedData.teamEmail) {
-    details.push(`the shared team email address as '${typedData.teamEmail}'`)
+  if (data.teamEmail) {
+    details.push(`the shared team email address as '${data.teamEmail}'`)
   }
 
   if (details.length > 0) {
     const bulletList = details.map((d) => `• ${d}`).join('\n')
-    return `${parts.join('')}\n\n${bulletList}`
+    return `${summary}\n\n${bulletList}`
   }
 
-  return parts.join('')
+  return summary
 }
 
 /**
