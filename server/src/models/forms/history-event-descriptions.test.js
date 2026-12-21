@@ -89,12 +89,12 @@ describe('history-event-descriptions', () => {
     it('returns only copied form details when title and source title are missing', () => {
       const record = createMockAuditRecord({
         type: AuditEventMessageType.FORM_COPIED,
-        data: {
+        data: /** @type {any} */ ({
           formId: 'form-id',
           slug: 'test-form',
           sourceFormId: 'source-form-id',
           sourceStatus: 'draft'
-        }
+        })
       })
 
       const result = getEventDescription(record)
@@ -104,14 +104,14 @@ describe('history-event-descriptions', () => {
     it('returns copied form details without a source title', () => {
       const record = createMockAuditRecord({
         type: AuditEventMessageType.FORM_COPIED,
-        data: {
+        data: /** @type {any} */ ({
           formId: 'form-id',
           slug: 'test-form',
           title: 'Employee Onboarding',
           sourceFormId: 'source-form-id',
           sourceStatus: 'draft',
           organisation: 'Defra'
-        }
+        })
       })
 
       const result = getEventDescription(record)
@@ -121,7 +121,7 @@ describe('history-event-descriptions', () => {
     it('returns copied form details without a title', () => {
       const record = createMockAuditRecord({
         type: AuditEventMessageType.FORM_COPIED,
-        data: {
+        data: /** @type {any} */ ({
           formId: 'form-id',
           slug: 'test-form',
           sourceFormId: 'source-form-id',
@@ -129,7 +129,7 @@ describe('history-event-descriptions', () => {
           sourceStatus: 'draft',
           teamName: 'Dev team',
           teamEmail: 'dev@defra.com'
-        }
+        })
       })
 
       const result = getEventDescription(record)
