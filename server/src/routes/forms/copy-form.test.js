@@ -1,4 +1,5 @@
 import { FormStatus } from '@defra/forms-model'
+import { buildDefinition } from '@defra/forms-model/stubs'
 import Boom from '@hapi/boom'
 import { StatusCodes } from 'http-status-codes'
 
@@ -49,11 +50,21 @@ describe('Form copy routes', () => {
     updatedAt: now,
     updatedBy: author
   }
+  const definition = buildDefinition({
+    name: 'My form'
+  })
 
   test.each([FormStatus.Draft, FormStatus.Live])(
     'GET /library/my-form/copy/%s renders the copy form',
     async (status) => {
       jest.mocked(forms.get).mockResolvedValueOnce(metadata)
+      jest
+        .mocked(
+          status === FormStatus.Draft
+            ? forms.getDraftFormDefinition
+            : forms.getLiveFormDefinition
+        )
+        .mockResolvedValueOnce(definition)
 
       const { container } = await renderResponse(server, {
         method: 'GET',
@@ -71,6 +82,18 @@ describe('Form copy routes', () => {
         container.getByRole('textbox', { name: 'Name of the new form' })
       ).toHaveValue('My form (copy)')
       expect(forms.get).toHaveBeenCalledWith('my-form', auth.credentials.token)
+
+      expect(forms.getDraftFormDefinition).toHaveBeenCalledTimes(
+        status === FormStatus.Draft ? 1 : 0
+      )
+      expect(forms.getLiveFormDefinition).toHaveBeenCalledTimes(
+        status === FormStatus.Live ? 1 : 0
+      )
+      expect(
+        status === FormStatus.Draft
+          ? forms.getDraftFormDefinition
+          : forms.getLiveFormDefinition
+      ).toHaveBeenCalledWith(metadata.id, auth.credentials.token)
     }
   )
 

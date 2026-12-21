@@ -2,6 +2,7 @@ import {
   FormStatus,
   Scopes,
   getErrorMessage,
+  slugSchema,
   slugify,
   titleSchema
 } from '@defra/forms-model'
@@ -28,7 +29,7 @@ export const schema = Joi.object().keys({
 
 export default [
   /**
-   * @satisfies {ServerRoute<{ Params: { slug: string } }>}
+   * @satisfies {ServerRoute<{ Params: { slug: string, status: FormStatus } }>}
    */
   ({
     method: 'GET',
@@ -36,14 +37,21 @@ export default [
     async handler(request, h) {
       const { yar, params, auth } = request
       const { token } = auth.credentials
-      const { slug } = params
+      const { slug, status } = params
 
       const metadata = await forms.get(slug, token)
+      const definition =
+        status === FormStatus.Draft
+          ? await forms.getDraftFormDefinition(metadata.id, token)
+          : await forms.getLiveFormDefinition(metadata.id, token)
       const validation = yar
         .flash(sessionNames.validationFailure.copyForm)
         .at(0)
 
-      return h.view('forms/copy-form', copyFormViewModel(metadata, validation))
+      return h.view(
+        'forms/copy-form',
+        copyFormViewModel(metadata, definition, validation)
+      )
     },
     options: {
       auth: {
@@ -52,6 +60,14 @@ export default [
           entity: 'user',
           scope: [`+${Scopes.FormEdit}`]
         }
+      },
+      validate: {
+        params: Joi.object().keys({
+          slug: slugSchema,
+          status: Joi.string()
+            .valid(FormStatus.Draft, FormStatus.Live)
+            .required()
+        })
       }
     }
   }),
@@ -120,6 +136,12 @@ export default [
     },
     options: {
       validate: {
+        params: Joi.object().keys({
+          slug: slugSchema,
+          status: Joi.string()
+            .valid(FormStatus.Draft, FormStatus.Live)
+            .required()
+        }),
         payload: Joi.object().keys({
           title: schema.extract('title')
         }),
