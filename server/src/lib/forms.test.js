@@ -639,6 +639,51 @@ describe('Forms library routes', () => {
       })
     })
 
+    describe('copy', () => {
+      const token = auth.credentials.token
+      const title = 'Copied form'
+
+      beforeEach(() => {
+        jest.clearAllMocks()
+      })
+
+      it('should copy a form', async () => {
+        const copiedMetadata = {
+          ...formMetadata,
+          id: '761e4ca5039739ef2902b215',
+          title
+        }
+
+        jest.spyOn(fetch, 'postJson').mockResolvedValueOnce({
+          /** @type {any} */
+          response: {},
+          body: copiedMetadata
+        })
+
+        const result = await forms.copy(
+          formMetadata,
+          FormStatus.Draft,
+          title,
+          token
+        )
+
+        expect(fetch.postJson).toHaveBeenCalledWith(expect.any(URL), {
+          payload: { title },
+          headers: { Authorization: `Bearer ${token}` }
+        })
+
+        const fetchPostJsonMock = /** @type {jest.Mock} */ (fetch.postJson)
+        const calledUrl = /** @type {URL} */ (
+          fetchPostJsonMock.mock.calls[0][0]
+        )
+
+        expect(calledUrl.pathname).toBe(
+          '/forms/661e4ca5039739ef2902b214/copy/draft'
+        )
+        expect(result).toEqual(copiedMetadata)
+      })
+    })
+
     describe('getLiveFormDefinition', () => {
       const token = auth.credentials.token
 
