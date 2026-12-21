@@ -1,5 +1,7 @@
 import {
   CopyAnswersMetricName,
+  CopyFormMetricName,
+  CopyPageMetricName,
   FormMetricName,
   FormMetricType,
   FormStatus,
@@ -7,13 +9,19 @@ import {
   SigninMetricName
 } from '@defra/forms-model'
 
-import { getFunctionalAreaMetrics } from '~/src/lib/metrics.js'
+import { getFormMetrics, getFunctionalAreaMetrics } from '~/src/lib/metrics.js'
+import { copyFormConfig } from '~/src/models/admin/metrics-copy-form.js'
+import { copyPageConfig } from '~/src/models/admin/metrics-copy-page.js'
 import {
+  buildMetricsTabs,
   buildMetricsViewModel,
   combineModel,
   createDrilldownHeaderAndRows,
+  getPeriodNameFromSlug,
   metricsComponentUsageViewModel,
+  metricsCopyActivityViewModel,
   metricsCopyAnswersViewModel,
+  metricsDrilldownViewModel,
   metricsFormActivityViewModel,
   metricsSignInViewModel,
   sortMetricRows
@@ -113,6 +121,64 @@ describe('metrics models', () => {
           }
         }
       })
+    })
+
+    it('should sort rows by submissions, highest first, then by form name and status', () => {
+      const metrics = {
+        overview: [
+          {
+            formId: 'form-b',
+            formStatus: FormStatus.Live,
+            summaryMetrics: { name: 'Form B' },
+            submissionsCount: 2
+          },
+          {
+            formId: 'form-c',
+            formStatus: FormStatus.Live,
+            summaryMetrics: { name: 'Form C' },
+            submissionsCount: 9
+          },
+          {
+            formId: 'form-a',
+            formStatus: FormStatus.Live,
+            summaryMetrics: { name: 'Form A', status: FormStatus.Live },
+            submissionsCount: 2
+          },
+          {
+            formId: 'form-a',
+            formStatus: FormStatus.Draft,
+            summaryMetrics: { name: 'Form A', status: FormStatus.Draft },
+            submissionsCount: 2
+          }
+        ],
+        totals: /** @type {FunctionalAreaTotalsMetric} */ ({
+          updatedAt: new Date('2026-01-15T12:00:00.000Z'),
+          earliestDate: new Date('2025-12-01T00:00:00.000Z')
+        })
+      }
+
+      // @ts-expect-error - partial mock of data
+      const model = metricsCopyAnswersViewModel(metrics)
+
+      expect(
+        model?.formMetricRows.map((row) => [
+          row.formName,
+          /** @type {Record<string, unknown>} */ (row).status,
+          row.submissions
+        ])
+      ).toEqual([
+        ['Form C', undefined, 9],
+        ['Form A', FormStatus.Draft, 2],
+        ['Form A', FormStatus.Live, 2],
+        ['Form B', undefined, 2]
+      ])
+      // The overview from the API is left in its original order
+      expect(metrics.overview.map((metric) => metric.formId)).toEqual([
+        'form-b',
+        'form-c',
+        'form-a',
+        'form-a'
+      ])
     })
   })
 
@@ -214,7 +280,461 @@ describe('metrics models', () => {
     })
   })
 
+  describe('buildMetricsTabs', () => {
+    it('should mark only the selected tab as active', () => {
+      expect(buildMetricsTabs('sign-in')).toEqual([
+        {
+          title: 'Form activity',
+          href: '/admin/form-metrics/form-activity/all?restoreFilter=Y'
+        },
+        {
+          title: 'Component usage',
+          href: '/admin/form-metrics/component-usage'
+        },
+        {
+          title: 'Sign-in',
+          href: '/admin/form-metrics/sign-in',
+          active: true
+        },
+        {
+          title: 'Copy answers',
+          href: '/admin/form-metrics/copy-answers'
+        },
+        {
+          title: 'Copy page',
+          href: '/admin/form-metrics/copy-page'
+        },
+        {
+          title: 'Copy form',
+          href: '/admin/form-metrics/copy-form'
+        }
+      ])
+    })
+
+    it('should mark no tab as active if the tab is unknown', () => {
+      expect(buildMetricsTabs('unknown').some((item) => 'active' in item)).toBe(
+        false
+      )
+    })
+  })
+
+  describe('view models with no metrics', () => {
+    const noOverview =
+      /** @type {{ overview: FormOverviewMetric[], totals: FormTotalsMetric }} */ (
+        /** @type {unknown} */ ({ overview: [], totals: {} })
+      )
+
+    it('should return undefined for form activity when there are no overview metrics', () => {
+      expect(
+        metricsFormActivityViewModel(noOverview, {}, 'all')
+      ).toBeUndefined()
+    })
+
+    it('should return undefined for component usage when there are no overview metrics', () => {
+      expect(metricsComponentUsageViewModel(noOverview)).toBeUndefined()
+    })
+
+    it('should return undefined for sign-in when there are no totals', () => {
+      expect(metricsSignInViewModel(undefined)).toBeUndefined()
+    })
+
+    it('should return undefined for copy answers when there are no totals', () => {
+      expect(metricsCopyAnswersViewModel({})).toBeUndefined()
+    })
+
+    it('should return undefined for copy page when there are no totals', () => {
+      expect(metricsCopyActivityViewModel(copyPageConfig, {})).toBeUndefined()
+    })
+
+    it('should return undefined for copy form when there are no totals', () => {
+      expect(metricsCopyActivityViewModel(copyFormConfig, {})).toBeUndefined()
+    })
+  })
+
+  describe('metricsCopyActivityViewModel with copy page', () => {
+    it('should build tiles and rows for each period from the copy page counts', () => {
+      const totals = /** @type {FunctionalAreaTotalsMetric} */ (
+        /** @type {unknown} */ ({
+          type: FormMetricType.FunctionalAreaTotalsMetric,
+          area: FunctionalAreaType.CopyPage,
+          earliestDate: new Date('2025-12-01'),
+          updatedAt: new Date('2026-01-15T12:00:00.000Z'),
+          last7Days: {
+            [CopyPageMetricName.CopyPage]: {
+              count: 3,
+              countsPerForm: { 'form-a': 3 }
+            }
+          },
+          last30Days: {},
+          allTime: {
+            [CopyPageMetricName.CopyPage]: {
+              count: 4,
+              countsPerForm: { 'form-a': 3, 'form-b': 1 }
+            }
+          }
+        })
+      )
+      const overview = /** @type {FormOverviewMetric[]} */ (
+        /** @type {unknown} */ ([
+          {
+            formId: 'form-a',
+            summaryMetrics: {
+              name: 'Form A',
+              slug: 'form-a',
+              organisation: 'Org A'
+            }
+          }
+        ])
+      )
+
+      const model = metricsCopyActivityViewModel(copyPageConfig, {
+        totals,
+        overview
+      })
+
+      expect(model?.formMetricRows).toEqual({
+        last7Days: [
+          {
+            formId: 'form-a',
+            formName: 'Form A',
+            slug: 'form-a',
+            organisation: 'Org A',
+            count: 3
+          }
+        ],
+        last30Days: [],
+        allTime: [
+          {
+            formId: 'form-a',
+            formName: 'Form A',
+            slug: 'form-a',
+            organisation: 'Org A',
+            count: 3
+          },
+          {
+            formId: 'form-b',
+            formName: 'Form not found',
+            slug: 'not-found',
+            organisation: 'Unknown',
+            count: 1
+          }
+        ]
+      })
+      expect(
+        model?.overviewMetrics.last7Days.tiles[
+          CopyPageMetricName.CopyPageTopForm
+        ]
+      ).toMatchObject({
+        count: 3,
+        topForm: { name: 'Form A', organisation: 'Org A' }
+      })
+      expect(
+        model?.overviewMetrics.last30Days.tiles[
+          CopyPageMetricName.CopyPageTopForm
+        ]
+      ).toMatchObject({ count: 0, topForm: undefined })
+    })
+  })
+
+  describe('metricsCopyActivityViewModel with copy form', () => {
+    it('should build tiles and rows for each period from the copy form counts', () => {
+      const totals = /** @type {FunctionalAreaTotalsMetric} */ (
+        /** @type {unknown} */ ({
+          type: FormMetricType.FunctionalAreaTotalsMetric,
+          area: FunctionalAreaType.CopyForm,
+          earliestDate: new Date('2025-12-01'),
+          updatedAt: new Date('2026-01-15T12:00:00.000Z'),
+          last7Days: {
+            [CopyFormMetricName.CopyForm]: {
+              count: 2,
+              countsPerForm: { 'form-a': 2 },
+              countsPerFormStatus: { 'form-a': { live: 2 } }
+            }
+          },
+          last30Days: {},
+          allTime: {
+            [CopyFormMetricName.CopyForm]: {
+              count: 3,
+              countsPerForm: { 'form-a': 2, 'form-b': 1 },
+              // form-b was copied before the source status was recorded
+              countsPerFormStatus: { 'form-a': { draft: 1, live: 1 } }
+            }
+          }
+        })
+      )
+      const overview = /** @type {FormOverviewMetric[]} */ (
+        /** @type {unknown} */ ([
+          {
+            formId: 'form-a',
+            summaryMetrics: {
+              name: 'Form A',
+              slug: 'form-a',
+              organisation: 'Org A'
+            }
+          }
+        ])
+      )
+
+      const model = metricsCopyActivityViewModel(copyFormConfig, {
+        totals,
+        overview
+      })
+
+      expect(model?.formMetricRows).toEqual({
+        last7Days: [
+          {
+            formId: 'form-a',
+            formName: 'Form A',
+            slug: 'form-a',
+            organisation: 'Org A',
+            status: 'Live',
+            count: 2
+          }
+        ],
+        last30Days: [],
+        allTime: [
+          {
+            formId: 'form-a',
+            formName: 'Form A',
+            slug: 'form-a',
+            organisation: 'Org A',
+            status: 'Draft',
+            count: 1
+          },
+          {
+            formId: 'form-a',
+            formName: 'Form A',
+            slug: 'form-a',
+            organisation: 'Org A',
+            status: 'Live',
+            count: 1
+          },
+          {
+            formId: 'form-b',
+            formName: 'Form not found',
+            slug: 'not-found',
+            organisation: 'Unknown',
+            status: 'Unknown',
+            count: 1
+          }
+        ]
+      })
+      expect(
+        model?.overviewMetrics.last7Days.tiles[CopyFormMetricName.CopyForm]
+      ).toMatchObject({ title: 'Forms copied', count: 2 })
+      expect(
+        model?.overviewMetrics.last7Days.tiles[
+          CopyFormMetricName.CopyFormTopForm
+        ]
+      ).toMatchObject({
+        title: 'Form copied most often',
+        count: 2,
+        topForm: { name: 'Form A', organisation: 'Org A' }
+      })
+      expect(
+        model?.overviewMetrics.last30Days.tiles[
+          CopyFormMetricName.CopyFormTopForm
+        ]
+      ).toMatchObject({ count: 0, topForm: undefined })
+      // Form A's draft and live rows are added up for the top form tile
+      expect(
+        model?.overviewMetrics.allTime.tiles[CopyFormMetricName.CopyFormTopForm]
+      ).toMatchObject({
+        count: 2,
+        topForm: { name: 'Form A', organisation: 'Org A' }
+      })
+    })
+  })
+
+  describe('getPeriodNameFromSlug', () => {
+    it.each([
+      ['last-7-days', 'last7Days'],
+      ['last-30-days', 'last30Days'],
+      ['all-time', 'allTime']
+    ])('should map %s to %s', (slug, periodName) => {
+      expect(getPeriodNameFromSlug(slug)).toBe(periodName)
+    })
+
+    it('should return undefined for an unknown slug', () => {
+      expect(getPeriodNameFromSlug('unknown')).toBeUndefined()
+    })
+  })
+
+  describe('metricsDrilldownViewModel', () => {
+    it('should build the drilldown table for the selected period and metric', () => {
+      const tileMetrics =
+        /** @type {{ overview: FormOverviewMetric[], totals: FormTotalsMetric }} */ (
+          /** @type {unknown} */ ({
+            overview: [
+              {
+                formId: 'form-id-1',
+                formStatus: FormStatus.Live,
+                summaryMetrics: {
+                  name: 'Form 1',
+                  slug: 'form-1',
+                  organisation: 'Org 1'
+                }
+              }
+            ],
+            totals: {
+              updatedAt: new Date('2026-01-15T12:00:00.000Z'),
+              earliestDate: new Date('2025-06-01T00:00:00.000Z'),
+              last7Days: {},
+              prev7Days: {},
+              last30Days: {},
+              prev30Days: {},
+              allTime: {},
+              prevYear: {}
+            }
+          })
+        )
+      const details = /** @type {FormDrilldownMetric[]} */ (
+        /** @type {unknown} */ ([{ formId: 'form-id-1', metricValue: 7 }])
+      )
+
+      const model = metricsDrilldownViewModel(
+        tileMetrics,
+        details,
+        'last-30-days',
+        FormMetricName.Submissions,
+        undefined
+      )
+
+      expect(model).toMatchObject({
+        metricName: 'submissions',
+        periodName: 'Last 30 days',
+        fromDate: '16 December 2025',
+        toDate: '15 January 2026',
+        table: {
+          classes: 'moj-scrollable-pane',
+          attributes: { 'data-module': 'moj-sortable-table' },
+          firstCellIsHeader: true
+        }
+      })
+      expect(model.table.rows).toEqual([
+        [
+          {
+            html: '<a href="/library/form-1" class="govuk-link govuk-link--no-visited-state">Form 1</a>'
+          },
+          { text: 'Org 1' },
+          { attributes: { 'data-sort-value': 7 }, text: '7' }
+        ]
+      ])
+    })
+  })
+
   describe('buildMetricsViewModel', () => {
+    const emptyFormMetrics =
+      /** @type {{ overview: FormOverviewMetric[], totals: FormTotalsMetric }} */ (
+        /** @type {unknown} */ ({ overview: [], totals: {} })
+      )
+
+    it.each([
+      ['component-usage', 'admin/form-metrics-component-usage'],
+      ['form-activity', 'admin/form-metrics-form-activity']
+    ])(
+      'should build the %s view from form metrics',
+      async (tab, expectedViewName) => {
+        jest.mocked(getFormMetrics).mockResolvedValueOnce(emptyFormMetrics)
+        const filter = { searchText: 'abc' }
+
+        const result = await buildMetricsViewModel(tab, filter, 'all')
+
+        expect(getFormMetrics).toHaveBeenCalledWith(filter)
+        expect(result).toEqual({
+          model: undefined,
+          viewName: expectedViewName,
+          validTab: true
+        })
+      }
+    )
+
+    it('should build the sign-in view from functional-area metrics', async () => {
+      jest
+        .mocked(getFunctionalAreaMetrics)
+        .mockResolvedValueOnce(
+          /** @type {{ totals: FunctionalAreaTotalsMetric }} */ (
+            /** @type {unknown} */ ({ totals: undefined })
+          )
+        )
+
+      const result = await buildMetricsViewModel('sign-in', {}, undefined)
+
+      expect(getFunctionalAreaMetrics).toHaveBeenCalledWith(
+        FunctionalAreaType.Signin
+      )
+      expect(result).toEqual({
+        model: undefined,
+        viewName: 'admin/form-metrics-sign-in',
+        validTab: true
+      })
+    })
+
+    it('should build the copy-page view from functional-area metrics', async () => {
+      const totals = /** @type {FunctionalAreaTotalsMetric} */ ({
+        updatedAt: new Date('2026-01-15T12:00:00.000Z'),
+        last7Days: {},
+        prev7Days: {},
+        last30Days: {},
+        prev30Days: {},
+        allTime: {},
+        prevYear: {}
+      })
+      jest
+        .mocked(getFunctionalAreaMetrics)
+        .mockResolvedValueOnce({ totals, overview: [] })
+
+      const result = await buildMetricsViewModel('copy-page', {}, undefined)
+
+      expect(getFunctionalAreaMetrics).toHaveBeenCalledWith(
+        FunctionalAreaType.CopyPage
+      )
+      expect(result.viewName).toBe('admin/form-metrics-copy-page')
+      expect(result.validTab).toBe(true)
+      expect(result.model).toMatchObject({
+        overviewMetrics: { last7Days: { title: 'Last 7 days' } },
+        formMetricRows: { last7Days: [], last30Days: [], allTime: [] }
+      })
+    })
+
+    it('should build the copy-form view from functional-area metrics', async () => {
+      const totals = /** @type {FunctionalAreaTotalsMetric} */ ({
+        updatedAt: new Date('2026-01-15T12:00:00.000Z'),
+        last7Days: {},
+        prev7Days: {},
+        last30Days: {},
+        prev30Days: {},
+        allTime: {},
+        prevYear: {}
+      })
+      jest
+        .mocked(getFunctionalAreaMetrics)
+        .mockResolvedValueOnce({ totals, overview: [] })
+
+      const result = await buildMetricsViewModel('copy-form', {}, undefined)
+
+      expect(getFunctionalAreaMetrics).toHaveBeenCalledWith(
+        FunctionalAreaType.CopyForm
+      )
+      expect(result.viewName).toBe('admin/form-metrics-copy-form')
+      expect(result.validTab).toBe(true)
+      expect(result.model).toMatchObject({
+        overviewMetrics: { last7Days: { title: 'Last 7 days' } },
+        formMetricRows: { last7Days: [], last30Days: [], allTime: [] }
+      })
+    })
+
+    it('should flag an unknown tab as invalid', async () => {
+      const result = await buildMetricsViewModel('unknown', {}, undefined)
+
+      expect(result).toEqual({
+        validTab: false,
+        viewName: 'admin/form-metrics-missing'
+      })
+      expect(getFormMetrics).not.toHaveBeenCalled()
+      expect(getFunctionalAreaMetrics).not.toHaveBeenCalled()
+    })
+
     it('should build the copy-answers view from functional-area metrics', async () => {
       const totals = /** @type {FunctionalAreaTotalsMetric} */ ({
         updatedAt: new Date('2026-01-15T12:00:00.000Z'),
@@ -1142,5 +1662,5 @@ describe('metrics models', () => {
 
 /**
  * @import { FormTimelineMetric } from '@defra/forms-model'
- * @import { FunctionalAreaTotalsMetric } from '@defra/forms-model'
+ * @import { FormDrilldownMetric, FormOverviewMetric, FormTotalsMetric, FunctionalAreaTotalsMetric } from '@defra/forms-model'
  */

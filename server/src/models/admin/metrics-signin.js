@@ -1,5 +1,5 @@
 import { SigninMetricName } from '@defra/forms-model'
-import { format, startOfDay, subDays } from 'date-fns'
+import { startOfDay, subDays } from 'date-fns'
 
 import {
   ACCOUNT_DELETIONS_TITLE,
@@ -7,18 +7,21 @@ import {
   ACCOUNT_RECOVERY_JOURNEYS_TITLE,
   ALL_TIME_TEXT,
   EMAIL_ADDRESS_UPDATES_TITLE,
-  FULL_DATE_MASK,
   INCORRECT_CODE_ENTERED_TITLE,
   LAST_30_DAYS_TEXT,
   LAST_7_DAYS_TEXT,
   PHONE_NUMBER_UPDATES_TITLE,
   REGISTRATIONS_TITLE,
   SEVEN_DAYS,
+  SIGN_IN_SUB_TITLE,
   SUCCESSFUL_AUTHENTICATIONS_TITLE,
   THIRTY_DAYS,
   TOO_MANY_CODE_REQUESTS_TITLE
 } from '~/src/models/admin/metrics-constants.js'
-import { createTile } from '~/src/models/admin/metrics-helper.js'
+import {
+  createTile,
+  formatDateOrUndefined
+} from '~/src/models/admin/metrics-helper.js'
 
 const INVERT_COLOURS = { invertColours: true }
 
@@ -34,6 +37,7 @@ export function mapSigninMetrics(totals, tilePeriodNames) {
   const last7Days = mapSigninTiles(
     { fromDate: sevenDaysAgo, toDate: reportMorning },
     LAST_7_DAYS_TEXT,
+    SIGN_IN_SUB_TITLE,
     totals.last7Days,
     totals.prev7Days,
     tilePeriodNames.last7Days
@@ -42,6 +46,7 @@ export function mapSigninMetrics(totals, tilePeriodNames) {
   const last30Days = mapSigninTiles(
     { fromDate: thirtyDaysAgo, toDate: reportMorning },
     LAST_30_DAYS_TEXT,
+    SIGN_IN_SUB_TITLE,
     totals.last30Days,
     totals.prev30Days,
     tilePeriodNames.last30Days
@@ -50,6 +55,7 @@ export function mapSigninMetrics(totals, tilePeriodNames) {
   const allTime = mapSigninTiles(
     { fromDate: totals.earliestDate, toDate: reportMorning },
     ALL_TIME_TEXT,
+    SIGN_IN_SUB_TITLE,
     totals.allTime,
     totals.prevYear,
     tilePeriodNames.allTime
@@ -65,6 +71,7 @@ export function mapSigninMetrics(totals, tilePeriodNames) {
 /**
  * @param {{ fromDate: Date | undefined, toDate: Date | undefined }} dateRange
  * @param {string} title
+ * @param { string | undefined } subtitle
  * @param { Record<FunctionalAreaMetricName, { count?: number }> | undefined } currPeriod
  * @param { Record<FunctionalAreaMetricName, { count?: number }> | undefined } prevPeriod
  * @param {PeriodName} periodNames
@@ -72,6 +79,7 @@ export function mapSigninMetrics(totals, tilePeriodNames) {
 export function mapSigninTiles(
   dateRange,
   title,
+  subtitle,
   currPeriod,
   prevPeriod,
   periodNames
@@ -84,13 +92,10 @@ export function mapSigninTiles(
     language: undefined
   }
   return /** @type {FormTilesView} */ ({
-    fromDate: dateRange.fromDate
-      ? format(dateRange.fromDate, FULL_DATE_MASK)
-      : undefined,
-    toDate: dateRange.toDate
-      ? format(dateRange.toDate, FULL_DATE_MASK)
-      : undefined,
+    fromDate: formatDateOrUndefined(dateRange.fromDate),
+    toDate: formatDateOrUndefined(dateRange.toDate),
     title,
+    subtitle,
     tiles: {
       [SigninMetricName.Registration]: createTile(
         REGISTRATIONS_TITLE,

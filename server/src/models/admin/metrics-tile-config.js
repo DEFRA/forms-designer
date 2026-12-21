@@ -1,5 +1,7 @@
 import {
   CopyAnswersMetricName,
+  CopyFormMetricName,
+  CopyPageMetricName,
   FormMetricName,
   SigninMetricName
 } from '@defra/forms-model'
@@ -287,6 +289,62 @@ export const MetricsTileConfig =
       tooltip: {
         id: 'copy-answers-submissions-tooltip',
         text: 'Total number of live submissions based on copy answers.'
+      },
+      drillDown: {
+        displayName: '',
+        enabled: false,
+        grouped: false
+      }
+    },
+
+    // Copy page tiles
+    [CopyPageMetricName.CopyPage]: {
+      noun: 'copied page',
+      verb: '',
+      tooltip: {
+        id: 'copy-page-total-tooltip',
+        text: 'How many times someone copied a whole page in Forms Designer.'
+      },
+      drillDown: {
+        displayName: '',
+        enabled: false,
+        grouped: false
+      }
+    },
+    [CopyPageMetricName.CopyPageTopForm]: {
+      noun: 'copied page',
+      verb: '',
+      tooltip: {
+        id: 'copy-page-top-form-tooltip',
+        text: 'The form that pages were copied from most often, and how many times pages were copied from it.'
+      },
+      drillDown: {
+        displayName: '',
+        enabled: false,
+        grouped: false
+      }
+    },
+
+    // Copy form tiles
+    [CopyFormMetricName.CopyForm]: {
+      noun: 'copied form',
+      verb: '',
+      tooltip: {
+        id: 'copy-form-total-tooltip',
+        text: 'How many times someone made a copy of a form. Each copy creates a new draft.'
+      },
+      drillDown: {
+        displayName: '',
+        enabled: false,
+        grouped: false
+      }
+    },
+    [CopyFormMetricName.CopyFormTopForm]: {
+      noun: 'copy',
+      verb: '',
+      tooltip: {
+        id: 'copy-form-top-form-tooltip',
+        text: 'The form that other people copied from the most times in this period.'
       },
       drillDown: {
         displayName: '',

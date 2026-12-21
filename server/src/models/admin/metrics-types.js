@@ -37,15 +37,18 @@
  * @property {number} submissions - count of submissions
  * @property {number | string} daysToPublish - number of days from draft to live
  * @property {number | string} republished - number of times the form has been re-published
+ * @property {number} count - general count property
  */
 
 /**
  * @typedef {object} MetricsTile
  * @property {string} title - title for the tile
+ * @property {number} count - count shown in the tile
  * @property {string} ariaLabel - text for aria label
  * @property {string} strapline - strapline text
  * @property {string} classes - custom classes
  * @property {TileDrillDown} drillDown - drilldown config
+ * @property {{ name: string, organisation: string }} [topForm] - form details, for tiles that highlight a single form
  */
 
 /**
@@ -53,6 +56,7 @@
  * @property { string | undefined } fromDate - name of the form
  * @property { string | undefined } toDate - list of features
  * @property {string} title - title for section
+ * @property { string | undefined } subtitle - text underneath title
  * @property {Record<FormMetricName | FunctionalAreaMetricName, MetricsTile>} tiles - tiles to be displayed
  */
 

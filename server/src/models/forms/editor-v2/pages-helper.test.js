@@ -1,8 +1,14 @@
 import { ComponentType, ControllerType } from '@defra/forms-model'
+import {
+  buildDefinition,
+  buildQuestionPage,
+  buildTextFieldComponent
+} from '@defra/forms-model/stubs'
 
 import {
   constructReorderPage,
   excludeEndPages,
+  extractPageData,
   getFocus,
   hasConditionSupportForPage,
   orderItems,
@@ -215,6 +221,39 @@ describe('editor-v2 - page-helper', () => {
         controller: ControllerType.Page
       })
       expect(withPageNumbers(page, 2)).toEqual({ page, number: 3 })
+    })
+  })
+
+  describe('extractPageData', () => {
+    const component = buildTextFieldComponent({ id: 'q1' })
+    const definition = buildDefinition({
+      pages: [
+        buildQuestionPage({ id: 'p1', components: [] }),
+        buildQuestionPage({ id: 'p2', components: [component] })
+      ]
+    })
+
+    test('should return the page, its index and its components', () => {
+      const { pageIdx, page, components } = extractPageData(definition, 'p2')
+      expect(pageIdx).toBe(1)
+      expect(page).toBe(definition.pages[1])
+      expect(components).toEqual([component])
+    })
+
+    test('should return empty components for a page with no components', () => {
+      const { pageIdx, components } = extractPageData(definition, 'p1')
+      expect(pageIdx).toBe(0)
+      expect(components).toEqual([])
+    })
+
+    test('should return index -1 and no page if page id not found', () => {
+      const { pageIdx, page, components } = extractPageData(
+        definition,
+        'missing'
+      )
+      expect(pageIdx).toBe(-1)
+      expect(page).toBeUndefined()
+      expect(components).toEqual([])
     })
   })
 

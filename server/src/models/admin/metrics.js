@@ -5,10 +5,17 @@ import {
 } from '@defra/forms-model'
 
 import { getFormMetrics, getFunctionalAreaMetrics } from '~/src/lib/metrics.js'
+import { FORM_NOT_FOUND } from '~/src/models/admin/metrics-constants.js'
+import {
+  mapCopyActivityFormRows,
+  mapCopyActivityMetrics
+} from '~/src/models/admin/metrics-copy-activity.js'
 import {
   mapCopyAnswersFormRows,
   mapCopyAnswersMetrics
 } from '~/src/models/admin/metrics-copy-answers.js'
+import { copyFormConfig } from '~/src/models/admin/metrics-copy-form.js'
+import { copyPageConfig } from '~/src/models/admin/metrics-copy-page.js'
 import {
   componentUsageFeatures,
   componentUsageFormStructures,
@@ -61,16 +68,70 @@ const periodSlugs = /** @type {Record<string, string>} */ ({
   'all-time': 'allTime'
 })
 
-const FORM_NOT_FOUND = {
-  name: 'Form not found',
-  slug: 'not-found',
-  organisation: 'Unknown'
-}
-
 const COMPONENT_USAGE_TAB = 'component-usage'
 export const FORM_ACTIVITY_TAB = 'form-activity'
 const SIGN_IN_TAB = 'sign-in'
 const COPY_ANSWERS_TAB = 'copy-answers'
+const COPY_PAGE_TAB = 'copy-page'
+const COPY_FORM_TAB = 'copy-form'
+
+/**
+ * @typedef {object} MetricsTabItem
+ * @property {string} title - tab title
+ * @property {string} href - tab link
+ * @property {boolean} [active] - true if this is the currently selected tab
+ */
+
+/**
+ * Tabs shown across the top of the form metrics pages, in display order
+ * @type {{ tab: string, title: string, href: string }[]}
+ */
+const METRICS_TABS = [
+  {
+    tab: FORM_ACTIVITY_TAB,
+    title: 'Form activity',
+    href: `/admin/form-metrics/${FORM_ACTIVITY_TAB}/all?restoreFilter=Y`
+  },
+  {
+    tab: COMPONENT_USAGE_TAB,
+    title: 'Component usage',
+    href: `/admin/form-metrics/${COMPONENT_USAGE_TAB}`
+  },
+  {
+    tab: SIGN_IN_TAB,
+    title: 'Sign-in',
+    href: `/admin/form-metrics/${SIGN_IN_TAB}`
+  },
+  {
+    tab: COPY_ANSWERS_TAB,
+    title: 'Copy answers',
+    href: `/admin/form-metrics/${COPY_ANSWERS_TAB}`
+  },
+  {
+    tab: COPY_PAGE_TAB,
+    title: 'Copy page',
+    href: `/admin/form-metrics/${COPY_PAGE_TAB}`
+  },
+  {
+    tab: COPY_FORM_TAB,
+    title: 'Copy form',
+    href: `/admin/form-metrics/${COPY_FORM_TAB}`
+  }
+]
+
+/**
+ * Builds the navigation items for the form metrics tabs
+ * @param {string} activeTab - the tab currently being viewed
+ * @returns {MetricsTabItem[]}
+ */
+export function buildMetricsTabs(activeTab) {
+  return METRICS_TABS.map(({ tab, title, href }) => {
+    if (tab === activeTab) {
+      return { title, href, active: true }
+    }
+    return { title, href }
+  })
+}
 
 /**
  * @param { string | undefined } activityType
@@ -439,7 +500,31 @@ export function metricsCopyAnswersViewModel(metrics) {
 
   return {
     overviewMetrics: mapCopyAnswersMetrics(metrics.totals, tilePeriodNames),
-    formMetricRows: sortMetricRows(rows, {})
+    formMetricRows: rows
+  }
+}
+
+/**
+ * View model for a 'copy' activity tab, such as copy page or copy form
+ * @param {CopyActivityConfig} config - which copy activity's metrics and titles to use
+ * @param {{ overview?: FormOverviewMetric[], totals?: FunctionalAreaTotalsMetric }} metrics
+ */
+export function metricsCopyActivityViewModel(config, metrics) {
+  // This check ensures that if there are no totals, the function returns undefined early.
+  if (!metrics.totals) {
+    return undefined
+  }
+
+  const rowsForEachPeriod = mapCopyActivityFormRows(config, metrics)
+
+  return {
+    overviewMetrics: mapCopyActivityMetrics(
+      config,
+      metrics.totals,
+      tilePeriodNames,
+      rowsForEachPeriod
+    ),
+    formMetricRows: rowsForEachPeriod
   }
 }
 
@@ -472,6 +557,18 @@ export async function buildMetricsViewModel(tab, filter, activityType) {
     )
     model = metricsCopyAnswersViewModel(copyAnswersMetrics)
     viewName = 'admin/form-metrics-copy-answers'
+  } else if (tab === COPY_PAGE_TAB) {
+    const copyPageMetrics = await getFunctionalAreaMetrics(
+      FunctionalAreaType.CopyPage
+    )
+    model = metricsCopyActivityViewModel(copyPageConfig, copyPageMetrics)
+    viewName = 'admin/form-metrics-copy-page'
+  } else if (tab === COPY_FORM_TAB) {
+    const copyFormMetrics = await getFunctionalAreaMetrics(
+      FunctionalAreaType.CopyForm
+    )
+    model = metricsCopyActivityViewModel(copyFormConfig, copyFormMetrics)
+    viewName = 'admin/form-metrics-copy-form'
   } else {
     return {
       validTab: false,
@@ -487,6 +584,7 @@ export async function buildMetricsViewModel(tab, filter, activityType) {
 }
 
 /**
+ * @import { CopyActivityConfig } from '~/src/models/admin/metrics-copy-activity.js'
  * @import { FormDrilldownMetric, FormMetricName, FormOverviewMetric, FormTotalsMetric, FunctionalAreaTotalsMetric } from '@defra/forms-model'
  * @import { ComponentUsageFeature, ComponentUsageFormStructure, ComponentUsageQuestionType, FilterAndSortCriteria, FilterCriteria, FormTilesView, SortCriteria, TableRowMetric } from '~/src/models/admin/metrics-types.js'
  */
