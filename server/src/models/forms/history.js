@@ -27,6 +27,7 @@ const FORM_HISTORY_TITLE = 'Form history'
  */
 const eventFriendlyNames = {
   [AuditEventMessageType.FORM_CREATED]: 'Form created',
+  [AuditEventMessageType.FORM_COPIED]: 'Form created',
   [AuditEventMessageType.FORM_UPDATED]: 'Draft edited',
   [AuditEventMessageType.FORM_LIVE_CREATED_FROM_DRAFT]: 'Form published',
   [AuditEventMessageType.FORM_DRAFT_CREATED_FROM_LIVE]:

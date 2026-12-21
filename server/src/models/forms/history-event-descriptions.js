@@ -113,12 +113,49 @@ function buildFormCreatedDescription(data) {
 }
 
 /**
+ * Builds a description for form copied event
+ * @param {MessageData} data
+ * @returns {string}
+ */
+function buildFormCopiedDescription(data) {
+  const parts = []
+  const typedData =
+    /** @type {import('@defra/forms-model').FormCopiedMessageData} */ (data)
+
+  if (typedData.title && typedData.sourceTitle) {
+    parts.push(
+      `Created a new form name '${typedData.title}' as a copy of '${typedData.sourceTitle}' with:`
+    )
+  }
+
+  const details = []
+  if (typedData.organisation) {
+    details.push(`the lead organisation as '${typedData.organisation}'`)
+  }
+  if (typedData.teamName) {
+    details.push(`the team name as '${typedData.teamName}'`)
+  }
+  if (typedData.teamEmail) {
+    details.push(`the shared team email address as '${typedData.teamEmail}'`)
+  }
+
+  if (details.length > 0) {
+    const bulletList = details.map((d) => `• ${d}`).join('\n')
+    return `${parts.join('')}\n\n${bulletList}`
+  }
+
+  return parts.join('')
+}
+
+/**
  * Handlers for special event types that need custom logic
  * @type {Record<string, (data: MessageData | undefined) => string | undefined>}
  */
 const specialEventHandlers = {
   [AuditEventMessageType.FORM_CREATED]: (data) =>
     data ? buildFormCreatedDescription(data) : undefined,
+  [AuditEventMessageType.FORM_COPIED]: (data) =>
+    data ? buildFormCopiedDescription(data) : undefined,
 
   [AuditEventMessageType.FORM_SUPPORT_CONTACT_UPDATED]: (data) =>
     data
