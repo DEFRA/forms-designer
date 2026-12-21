@@ -1,4 +1,5 @@
 import {
+  FormStatus,
   Scopes,
   getErrorMessage,
   slugify,
@@ -106,6 +107,13 @@ export default [
       // Copy the form and redirect to the new form's overview page
       const metadata = await forms.copy(metadataToCopy, status, title, token)
 
+      yar.flash(
+        sessionNames.successNotification,
+        status === FormStatus.Live
+          ? `Live form copied as “${title}”. The copy is a draft.`
+          : `Draft copied as “${title}”. Only the draft was copied.`
+      )
+
       return h
         .redirect(`${formsLibraryPath}/${metadata.slug}`)
         .code(StatusCodes.SEE_OTHER)
@@ -151,6 +159,6 @@ export function redirectWithErrors(request, h, error) {
 }
 
 /**
- * @import { FormMetadataInput, FormStatus } from '@defra/forms-model'
+ * @import { FormMetadataInput } from '@defra/forms-model'
  * @import { Request, ResponseToolkit, ServerRoute } from '@hapi/hapi'
  */
