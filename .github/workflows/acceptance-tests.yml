@@ -11,6 +11,11 @@ on:
       - main
 
   workflow_dispatch:
+    inputs:
+      acceptance_tests_ref:
+        description: 'forms-acceptance-tests branch, tag or commit to run (default main)'
+        required: false
+        default: main
 
 concurrency:
   group: acceptance-tests-${{ github.workflow }}-${{ github.ref }}
@@ -46,6 +51,9 @@ jobs:
         uses: actions/checkout@v6
         with:
           repository: DEFRA/forms-acceptance-tests
+          # Run from the Actions tab with acceptance_tests_ref to try a test
+          # branch before it merges. Pull requests and pushes use main
+          ref: ${{ inputs.acceptance_tests_ref || 'main' }}
           path: forms-acceptance-tests
 
       - name: Start test harness
