@@ -9,11 +9,7 @@
 {% from "form-card/macro.njk" import appFormCard %}
 {% from "timeline/macro.njk" import appTimeline %}
 
-{% block beforeContent %}
-  <div class="govuk-width-container app-width-container--wide">
-    {{ govukBackLink(backLink) }}
-  </div>
-{% endblock %}
+{% set mainClasses = "govuk-main-wrapper--masthead" %}
 
 {% set formDetails %}
   {% if form.draft %}
@@ -386,7 +382,14 @@
 {% endset %}
 
 {% block content %}
-  <div class="govuk-width-container app-width-container--wide">
+  {% call appPageBody({
+    heading: { text: pageTitle },
+    description: "DESCRIPTION",
+    backLink: backLink,
+    actions: actions,
+    classes: "govuk-grid-column-full",
+    useNewMasthead: true
+  }) %}
     {{ appGridLayout([
       [
         {
@@ -397,10 +400,6 @@
         } if notification | length,
         {
           html: appGridLayout([
-            {
-              html: appHeading(pageHeading),
-              classes: "govuk-grid-column-two-thirds govuk-grid-column-full-from-desktop"
-            },
             {
               html: formDetails,
               classes: "govuk-grid-column-full"
@@ -414,5 +413,6 @@
         }
       ]
     ]) }}
-  </div>
+  {% endcall %}
+
 {% endblock %}

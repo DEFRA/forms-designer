@@ -1,0 +1,48 @@
+{% extends "layouts/page.njk" %}
+
+{% from "govuk/components/back-link/macro.njk" import govukBackLink %}
+{% from "govuk/components/button/macro.njk" import govukButton %}
+{% from "govuk/components/input/macro.njk" import govukInput %}
+
+{% block beforeContent %}
+  <div class="govuk-width-container app-width-container--wide">
+    {{ govukBackLink(backLink) }}
+  </div>
+{% endblock %}
+
+{% block content %}
+  <form method="post" action="#" novalidate>
+    {% call appPageBody({
+      errorList: errorList,
+      heading: { "text": heading, caption: caption }
+    }) %}
+      <p class="govuk-body">This will create a new draft with the same pages, questions and form details.</p>
+      <p class="govuk-body">Check that the organisation, team, support contact, what happens next and privacy information are still correct.</p>
+      {{ govukInput({
+        label: {
+          text: field.label.text,
+          classes: "govuk-label--m",
+          isPageHeading: false
+        },
+        hint: field.hint,
+        id: field.id,
+        name: field.name,
+        value: field.value,
+        classes: field.classes,
+        errorMessage: {
+          text: formErrors[field.name].text
+        } if formErrors[field.name],
+        autocapitalize: field.autocapitalize,
+        autocomplete: field.autocomplete,
+        spellcheck: field.spellcheck
+      }) }}
+
+      <div class="govuk-button-group">
+        {{ govukButton({
+          text: buttonText
+        }) }}
+        <a href="{{ backLink.href }}" class="govuk-link govuk-link--no-visited-state">{{ cancelText }}</a>
+      </div>
+    </form>
+  {% endcall %}
+{% endblock %}

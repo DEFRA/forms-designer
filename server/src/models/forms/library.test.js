@@ -297,6 +297,7 @@ describe('Forms Library Models', () => {
             size: 'large'
           },
           notification: notificationMessage,
+          actions: [],
           formManage: {
             action: `${formPath}/editor`,
             method: 'GET',
@@ -316,12 +317,6 @@ describe('Forms Library Models', () => {
                 attributes: {
                   formaction: `${formPath}/manage-form/make-draft-live`
                 }
-              }
-            ],
-            links: [
-              {
-                text: 'Delete draft',
-                href: `${formPath}/delete-draft`
               }
             ]
           }
@@ -351,25 +346,22 @@ describe('Forms Library Models', () => {
             size: 'large'
           },
           notification: notificationMessage,
+          actions: [
+            {
+              text: 'Edit draft',
+              href: `${formPath}/editor-v2/pages`,
+              classes: 'govuk-button--inverse'
+            }
+          ],
           formManage: {
             action: `${formPath}/editor-v2/pages`,
             method: 'GET',
             buttons: [
               {
-                text: 'Edit draft',
-                classes: 'govuk-button--secondary-quiet'
-              },
-              {
                 text: 'Make draft live',
                 attributes: {
                   formaction: `${formPath}/manage-form/make-draft-live`
                 }
-              }
-            ],
-            links: [
-              {
-                text: 'Delete draft',
-                href: `${formPath}/delete-draft`
               }
             ]
           }
@@ -402,6 +394,7 @@ describe('Forms Library Models', () => {
             size: 'large'
           },
           notification: notificationMessage,
+          actions: [],
           formManage: {
             action: `${formPath}/manage-form/create-draft-from-live`,
             method: 'POST',

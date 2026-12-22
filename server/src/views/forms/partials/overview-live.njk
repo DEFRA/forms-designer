@@ -31,15 +31,20 @@
 {% endset %}
 
 {{ govukSummaryList({
-  rows: [
-    {
-      key: {
-        text: "Status"
-      },
-      value: {
-        html: formStatus
-      }
+  card: {
+    title: {
+      html: formStatus
     },
+    actions: {
+      items: [
+        {
+          href: copyLiveHref,
+          text: "Copy"
+        }
+      ]
+    }
+  },
+  rows: [
     {
       key: {
         text: "Made live"

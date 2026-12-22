@@ -59,6 +59,95 @@ describe('history-event-descriptions', () => {
       )
     })
 
+    it('returns description for FORM_COPIED event', () => {
+      const record = createMockAuditRecord({
+        type: AuditEventMessageType.FORM_COPIED,
+        data: {
+          formId: 'form-id',
+          slug: 'test-form',
+          title: 'Employee Onboarding',
+          sourceTitle: 'Source Form',
+          sourceFormId: 'source-form-id',
+          sourceStatus: 'draft',
+          organisation: 'Defra',
+          teamName: 'Dev team',
+          teamEmail: 'dev@defra.com'
+        }
+      })
+
+      const result = getEventDescription(record)
+      expect(result).toContain(
+        "Created a new form name 'Employee Onboarding' as a copy of 'Source Form'"
+      )
+      expect(result).toContain("the lead organisation as 'Defra'")
+      expect(result).toContain("the team name as 'Dev team'")
+      expect(result).toContain(
+        "the shared team email address as 'dev@defra.com'"
+      )
+    })
+
+    it('returns only copied form details when title and source title are missing', () => {
+      const record = createMockAuditRecord({
+        type: AuditEventMessageType.FORM_COPIED,
+        data: /** @type {any} */ ({
+          formId: 'form-id',
+          slug: 'test-form',
+          sourceFormId: 'source-form-id',
+          sourceStatus: 'draft'
+        })
+      })
+
+      const result = getEventDescription(record)
+      expect(result).toBe('')
+    })
+
+    it('returns copied form details without a source title', () => {
+      const record = createMockAuditRecord({
+        type: AuditEventMessageType.FORM_COPIED,
+        data: /** @type {any} */ ({
+          formId: 'form-id',
+          slug: 'test-form',
+          title: 'Employee Onboarding',
+          sourceFormId: 'source-form-id',
+          sourceStatus: 'draft',
+          organisation: 'Defra'
+        })
+      })
+
+      const result = getEventDescription(record)
+      expect(result).toBe("\n\n• the lead organisation as 'Defra'")
+    })
+
+    it('returns copied form details without a title', () => {
+      const record = createMockAuditRecord({
+        type: AuditEventMessageType.FORM_COPIED,
+        data: /** @type {any} */ ({
+          formId: 'form-id',
+          slug: 'test-form',
+          sourceFormId: 'source-form-id',
+          sourceTitle: 'Source Form',
+          sourceStatus: 'draft',
+          teamName: 'Dev team',
+          teamEmail: 'dev@defra.com'
+        })
+      })
+
+      const result = getEventDescription(record)
+      expect(result).toBe(
+        "\n\n• the team name as 'Dev team'\n• the shared team email address as 'dev@defra.com'"
+      )
+    })
+
+    it('returns no description for FORM_COPIED event without data', () => {
+      const record = createMockAuditRecord({
+        type: AuditEventMessageType.FORM_COPIED,
+        data: undefined
+      })
+
+      const result = getEventDescription(record)
+      expect(result).toBeUndefined()
+    })
+
     it('returns description for FORM_TITLE_UPDATED event', () => {
       const record = createMockAuditRecord({
         type: AuditEventMessageType.FORM_TITLE_UPDATED,

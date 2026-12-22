@@ -2,6 +2,7 @@ import api from '~/src/routes/forms/api.js'
 import contactEmail from '~/src/routes/forms/contact/email.js'
 import contactOnline from '~/src/routes/forms/contact/online.js'
 import contactPhone from '~/src/routes/forms/contact/phone.js'
+import copyForm from '~/src/routes/forms/copy-form.js'
 import create from '~/src/routes/forms/create.js'
 import edit from '~/src/routes/forms/edit.js'
 import editorAdvancedSettings from '~/src/routes/forms/editor-v2/advanced-settings.js'
@@ -47,6 +48,7 @@ import termsAndConditions from '~/src/routes/forms/terms-and-conditions.js'
 
 export default [
   api,
+  copyForm,
   create,
   edit,
   editorMigrate,
