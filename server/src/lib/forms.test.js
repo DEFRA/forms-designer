@@ -372,9 +372,8 @@ describe('Forms library routes', () => {
       const $card = document.querySelector('aside.app-form-card')
       const $buttons = $card?.querySelectorAll('.govuk-button')
 
-      expect($buttons).toHaveLength(2)
-      expect($buttons?.[0]).toHaveTextContent('Edit draft')
-      expect($buttons?.[1]).toHaveTextContent('Make draft live')
+      expect($buttons).toHaveLength(1)
+      expect($buttons?.[0]).toHaveTextContent('Make draft live')
     })
   })
 
