@@ -1,8 +1,10 @@
 import { StatusCodes } from 'http-status-codes'
 import Joi from 'joi'
 
+import { testFormDefinitionWithTwoPagesAndQuestions } from '~/src/__stubs__/form-definition.js'
 import { testFormMetadata } from '~/src/__stubs__/form-metadata.js'
 import { createServer } from '~/src/createServer.js'
+import { copyPage } from '~/src/lib/editor.js'
 import { addErrorsToSession } from '~/src/lib/error-helper.js'
 import * as forms from '~/src/lib/forms.js'
 import { auth } from '~/test/fixtures/auth.js'
@@ -130,6 +132,74 @@ describe('Editor v2 page routes', () => {
       'pageValidationFailure',
       new Joi.ValidationError('Select a page type', [], undefined)
     )
+  })
+
+  test('GET copy-confirmation - should render the copy confirmation page', async () => {
+    jest.mocked(forms.get).mockResolvedValueOnce(testFormMetadata)
+    jest
+      .mocked(forms.getDraftFormDefinition)
+      .mockResolvedValueOnce(testFormDefinitionWithTwoPagesAndQuestions)
+
+    const options = {
+      method: 'get',
+      url: '/library/my-form-slug/editor-v2/page/p2/copy-confirmation',
+      auth
+    }
+
+    const { container, response } = await renderResponse(server, options)
+
+    expect(response.statusCode).toBe(StatusCodes.OK)
+    expect(
+      container.getByText('Are you sure you want to copy Page 2, "Page two"?')
+    ).toBeInTheDocument()
+    expect(
+      container.getByRole('button', { name: 'Copy page' })
+    ).toBeInTheDocument()
+  })
+
+  test('POST copy-confirmation - should copy the page and redirect to the new page', async () => {
+    jest.mocked(forms.get).mockResolvedValueOnce(testFormMetadata)
+    jest.mocked(copyPage).mockResolvedValueOnce('new-page-id')
+
+    const options = {
+      method: 'post',
+      url: '/library/my-form-slug/editor-v2/page/p2/copy-confirmation',
+      auth,
+      payload: { copyTitle: 'Page two (copy)' }
+    }
+
+    const {
+      response: { headers, statusCode }
+    } = await renderResponse(server, options)
+
+    expect(statusCode).toBe(StatusCodes.SEE_OTHER)
+    expect(headers.location).toBe(
+      '/library/my-form-slug/editor-v2/page/new-page-id/questions'
+    )
+    expect(copyPage).toHaveBeenCalledWith(
+      testFormMetadata.id,
+      expect.anything(),
+      'p2',
+      'Page two (copy)'
+    )
+  })
+
+  test('POST copy-confirmation - should reject a payload without a copy title', async () => {
+    jest.mocked(copyPage).mockClear()
+
+    const options = {
+      method: 'post',
+      url: '/library/my-form-slug/editor-v2/page/p2/copy-confirmation',
+      auth,
+      payload: {}
+    }
+
+    const {
+      response: { statusCode }
+    } = await renderResponse(server, options)
+
+    expect(statusCode).toBe(StatusCodes.BAD_REQUEST)
+    expect(copyPage).not.toHaveBeenCalled()
   })
 })
 

@@ -4,7 +4,8 @@ import {
   baseModelFields,
   getFormSpecificNavigation
 } from '~/src/models/forms/editor-v2/common.js'
-import { formOverviewPath } from '~/src/models/links.js'
+import { extractPageData } from '~/src/models/forms/editor-v2/pages-helper.js'
+import { editorv2Path, formOverviewPath } from '~/src/models/links.js'
 
 /**
  * @param {FormMetadata} metadata
@@ -74,6 +75,91 @@ export function pageViewModel(metadata, formDefinition, editor, validation) {
         : undefined
     },
     buttonText: SAVE_AND_CONTINUE
+  }
+}
+
+/**
+ * Gets the next available copy title for a page based on its original title and existing copies.
+ * @param {string} pageTitle
+ * @param {FormDefinition} definition
+ * @returns {string}
+ */
+export function getNextCopyTitle(pageTitle, definition) {
+  const pageTitles = definition.pages.map((p) => p.title)
+  const existingCopies = pageTitles
+    .filter((title) => title.startsWith(`${pageTitle} (copy`))
+    .map((title) => /\(copy(\d*)\)$/.exec(title))
+    .filter((match) => match !== null)
+    // "(copy)" counts as copy 0, "(copyN)" as copy N
+    .map((match) => (match[1] ? Number.parseInt(match[1], 10) : 0))
+  if (existingCopies.length === 0) {
+    return `${pageTitle} (copy)`
+  }
+  const nextCopyNumber = Math.max(...existingCopies) + 1
+  return `${pageTitle} (copy${nextCopyNumber})`
+}
+
+/**
+ * Model to represent confirmation page dialog,
+ * for confirming if the user wants to copy a page.
+ * @param {FormMetadata} metadata
+ * @param {FormDefinition} definition
+ * @param {string} pageId
+ */
+export function copyPageConfirmationPageViewModel(
+  metadata,
+  definition,
+  pageId
+) {
+  const backOrCancelUrl = editorv2Path(
+    metadata.slug,
+    `page/${pageId}/questions`
+  )
+  const formPath = formOverviewPath(metadata.slug)
+  const navigation = getFormSpecificNavigation(
+    formPath,
+    metadata,
+    definition,
+    'Editor'
+  )
+
+  const { pageIdx, page, components } = extractPageData(definition, pageId)
+  const pageNum = pageIdx + 1
+  const pageTitle = page.title ? page.title : components[0]?.title
+  const questionCount = components.length
+  const copyTitle = getNextCopyTitle(pageTitle, definition)
+
+  return {
+    navigation,
+    backLink: {
+      href: backOrCancelUrl,
+      text: 'Back to page'
+    },
+    useNewMasthead: true,
+    pageHeading: {
+      text: `Edit page ${pageNum}`
+    },
+    pageCaption: {
+      text: definition.name
+    },
+    bodyHeadingText: `Are you sure you want to copy Page ${pageNum}, "${pageTitle}"?`,
+    bodyText: `<p class="govuk-body">A copy will be added after this page and named "${copyTitle}".</p>
+      <p class="govuk-body">Rename the copy so it is clear what the page is for.</p>
+      <p class="govuk-body">This page has ${questionCount} ${questionCount === 1 ? 'question' : 'questions'}.</p>
+      <p class="govuk-body">Page conditions will not be copied.</p>
+      <p class="govuk-body">&nbsp;</p>`,
+    customPayload: [{ key: 'copyTitle', value: copyTitle }],
+    buttons: [
+      {
+        text: 'Copy page',
+        classes: 'govuk-button--warning'
+      },
+      {
+        href: backOrCancelUrl,
+        text: 'Cancel',
+        classes: 'govuk-button--secondary'
+      }
+    ]
   }
 }
 

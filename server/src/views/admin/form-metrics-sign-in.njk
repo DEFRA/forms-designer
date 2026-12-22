@@ -35,28 +35,8 @@
 
     {{ appPageNavigation({
       extraClasses: "govuk-!-margin-bottom-8 govuk-!-margin-top-4",
-      navItems: [
-        {
-          title: "Form activity",
-          href: "/admin/form-metrics/form-activity/all?restoreFilter=Y"
-        },
-        {
-          title: "Component usage",
-          href: "/admin/form-metrics/component-usage"
-        },
-        {
-          title: "Sign-in",
-          href: "/admin/form-metrics/sign-in",
-          active: true
-        },
-        {
-          title: "Copy answers",
-          href: "/admin/form-metrics/copy-answers"
-        }
-      ]
+      navItems: metricsTabs
     }) }}
-
-    <p class="govuk-body govuk-!-margin-bottom-6">Monitor registrations, sign-ins, account updates and recovery across Defra Forms.</p>
 
     {{ govukTabs({
       items: [

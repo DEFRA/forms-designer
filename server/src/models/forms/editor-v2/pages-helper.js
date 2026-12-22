@@ -113,5 +113,19 @@ export function hasConditionSupportForPage(page) {
 }
 
 /**
- * @import { ComponentDef, Page, Section } from '@defra/forms-model'
+ * Extract page data from definition
+ * @param {FormDefinition} definition
+ * @param {string} pageId
+ * @returns {{ pageIdx: number, page: Page, components: ComponentDef[] }}
+ */
+export function extractPageData(definition, pageId) {
+  const pageIdx = definition.pages.findIndex((x) => x.id === pageId)
+  const page = definition.pages[pageIdx]
+  const components = hasComponents(page) ? page.components : []
+
+  return { pageIdx, page, components }
+}
+
+/**
+ * @import { ComponentDef, FormDefinition, Page, Section } from '@defra/forms-model'
  */

@@ -47,25 +47,7 @@
 
   {{ appPageNavigation({
     extraClasses: "govuk-!-margin-bottom-8",
-    navItems: [
-      {
-        title: "Form activity",
-        href: "/admin/form-metrics/form-activity/all?restoreFilter=Y"
-      },
-      {
-        title: "Component usage",
-        href: "/admin/form-metrics/component-usage",
-        active: true
-      },
-      {
-        title: "Sign-in",
-        href: "/admin/form-metrics/sign-in"
-      },
-      {
-        title: "Copy answers",
-        href: "/admin/form-metrics/copy-answers"
-      }
-    ]
+    navItems: metricsTabs
   }) }}
 
   <p class="govuk-body govuk-!-margin-bottom-6">Breakdown of how different components are being used across all forms.</p>
