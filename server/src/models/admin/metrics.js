@@ -15,7 +15,11 @@ import {
   mapCopyAnswersMetrics
 } from '~/src/models/admin/metrics-copy-answers.js'
 import { copyFormConfig } from '~/src/models/admin/metrics-copy-form.js'
-import { copyPageConfig } from '~/src/models/admin/metrics-copy-page.js'
+import {
+  copyPageConfig,
+  mapCopyPageFormRows,
+  mapCopyPageMetrics
+} from '~/src/models/admin/metrics-copy-page.js'
 import {
   componentUsageFeatures,
   componentUsageFormStructures,
@@ -520,6 +524,27 @@ export function metricsCopyActivityViewModel(config, metrics) {
   return {
     overviewMetrics: mapCopyActivityMetrics(
       config,
+      metrics.totals,
+      tilePeriodNames,
+      rowsForEachPeriod
+    ),
+    formMetricRows: rowsForEachPeriod
+  }
+}
+
+/**
+ * @param {{ overview?: FormOverviewMetric[], totals?: FunctionalAreaTotalsMetric }} metrics
+ */
+export function metricsCopyPageViewModel(metrics) {
+  // This check ensures that if there are no overview metrics, the function returns undefined early.
+  if (!metrics.totals) {
+    return undefined
+  }
+
+  const rowsForEachPeriod = mapCopyPageFormRows(metrics)
+
+  return {
+    overviewMetrics: mapCopyPageMetrics(
       metrics.totals,
       tilePeriodNames,
       rowsForEachPeriod

@@ -179,7 +179,7 @@ exports[`Form metrics routes form-metrics display and filter form metrics should
 
 
 
-    
+
 <div id="main-content" class="app-masthead">
   <div class="govuk-width-container app-width-container--wide">
     <div class="govuk-grid-row">
@@ -201,7 +201,7 @@ exports[`Form metrics routes form-metrics display and filter form metrics should
   <div class="govuk-width-container app-width-container--wide">
     <div class="govuk-grid-row">
 <div class="govuk-grid-column-full">
-  
+
     <span class="govuk-caption-m">25 December 2025 to 1 January 2026</span>
     <h2 class="govuk-heading-m">Drilldown:  Last 7 days of 'submissions'</h2>
 
@@ -226,7 +226,7 @@ exports[`Form metrics routes form-metrics display and filter form metrics should
 
   </div>
 
-    
+
   </main>
 
 
@@ -466,7 +466,7 @@ exports[`Form metrics routes form-metrics display and filter form metrics should
 
 
 
-    
+
 <div id="main-content" class="app-masthead">
   <div class="govuk-width-container app-width-container--wide">
     <div class="govuk-grid-row">
@@ -488,9 +488,9 @@ exports[`Form metrics routes form-metrics display and filter form metrics should
   <div class="govuk-width-container app-width-container--wide">
     <div class="govuk-grid-row">
 <div class="govuk-grid-column-full">
-  
 
-  
+
+
 <div class="app-tab-container app-tab-container--title-only govuk-summary-list govuk-!-margin-bottom-8">
       <nav class="app-page-navigation" aria-label="Form activity">
         <div class="app-page-navigation__list">
@@ -637,7 +637,7 @@ exports[`Form metrics routes form-metrics display and filter form metrics should
 
   </div>
 
-    
+
   </main>
 
 
@@ -877,7 +877,7 @@ exports[`Form metrics routes form-metrics display and filter form metrics should
 
 
 
-    
+
 <div id="main-content" class="app-masthead">
   <div class="govuk-width-container app-width-container--wide">
     <div class="govuk-grid-row">
@@ -899,10 +899,10 @@ exports[`Form metrics routes form-metrics display and filter form metrics should
   <div class="govuk-width-container app-width-container--wide">
     <div class="govuk-grid-row">
 <div class="govuk-grid-column-full">
-  
+
   <a href="/admin/form-metrics-download" class="govuk-link govuk-link--no-visited-state pull-right">Download</a>
 
-  
+
 <div class="app-tab-container app-tab-container--title-only govuk-summary-list govuk-!-margin-bottom-8">
       <div class="editor-card-title">Form activity</div>
       <nav class="app-page-navigation" aria-label="Component usage">
@@ -1006,9 +1006,9 @@ exports[`Form metrics routes form-metrics display and filter form metrics should
     <!-- Form Activity Section -->
     <div class="govuk-!-margin-bottom-6">
       <span class="govuk-caption-m">25 December 2025 to 1 January 2026</span>
-    
+
       <h2 class="govuk-heading-l">Last 7 days</h2>
-    
+
       <h2 class="govuk-heading-m govuk-!-margin-bottom-4">Form activity</h2>
       <div class="govuk-grid-row">
         <!-- Forms Created -->
@@ -1034,8 +1034,8 @@ exports[`Form metrics routes form-metrics display and filter form metrics should
         <p class="govuk-body-xs app-metric-caption">No difference in forms created than last week</p>
       </div>
     </div>
-    
-    
+
+
         <!-- Forms First Published -->
         <!-- Metrics tile -->
     <div class="govuk-grid-column-one-half govuk-grid-column-one-quarter-from-tablet govuk-grid-column-one-quarter-from-desktop" data-testid="headline-column-forms-first-published">
@@ -1059,8 +1059,8 @@ exports[`Form metrics routes form-metrics display and filter form metrics should
         <p class="govuk-body-xs app-metric-caption">No difference in forms first published than last week</p>
       </div>
     </div>
-    
-    
+
+
         <!-- Forms Re Published -->
         <!-- Metrics tile -->
     <div class="govuk-grid-column-one-half govuk-grid-column-one-quarter-from-tablet govuk-grid-column-one-quarter-from-desktop" data-testid="headline-column-form-re-published">
@@ -1084,8 +1084,8 @@ exports[`Form metrics routes form-metrics display and filter form metrics should
         <p class="govuk-body-xs app-metric-caption">No difference in  re-published than last week</p>
       </div>
     </div>
-    
-    
+
+
         <!-- Form Submissions -->
         <!-- Metrics tile -->
     <div class="govuk-grid-column-one-half govuk-grid-column-one-quarter-from-tablet govuk-grid-column-one-quarter-from-desktop" data-testid="headline-column-form-submissions">
@@ -1109,15 +1109,15 @@ exports[`Form metrics routes form-metrics display and filter form metrics should
         <p class="govuk-body-xs app-metric-caption">No difference in submissions  than last week</p>
       </div>
     </div>
-    
+
       </div>
     </div>
-    
+
     <!-- Publishing Workflow Section -->
     <div class="govuk-!-margin-bottom-0">
       <h2 class="govuk-heading-m govuk-!-margin-bottom-4">Publishing workflow</h2>
       <div class="govuk-grid-row">
-    
+
         <!-- Forms in Draft -->
         <!-- Metrics tile -->
     <div class="govuk-grid-column-one-half govuk-grid-column-one-quarter-from-tablet govuk-grid-column-one-quarter-from-desktop" data-testid="headline-column-forms-in-draft">
@@ -1141,8 +1141,8 @@ exports[`Form metrics routes form-metrics display and filter form metrics should
         <p class="govuk-body-xs app-metric-caption">No difference in forms  than last week</p>
       </div>
     </div>
-    
-    
+
+
         <!-- Average Time to Publish -->
         <!-- Metrics tile -->
     <div class="govuk-grid-column-one-half govuk-grid-column-one-quarter-from-tablet govuk-grid-column-one-quarter-from-desktop" data-testid="headline-column-average-time-to-publish">
@@ -1166,7 +1166,7 @@ exports[`Form metrics routes form-metrics display and filter form metrics should
         <p class="govuk-body-xs app-metric-caption">No difference in days  than last week</p>
       </div>
     </div>
-    
+
       </div>
     </div>
   </div>
@@ -1174,9 +1174,9 @@ exports[`Form metrics routes form-metrics display and filter form metrics should
     <!-- Form Activity Section -->
     <div class="govuk-!-margin-bottom-6">
       <span class="govuk-caption-m">2 December 2025 to 1 January 2026</span>
-    
+
       <h2 class="govuk-heading-l">Last 30 days</h2>
-    
+
       <h2 class="govuk-heading-m govuk-!-margin-bottom-4">Form activity</h2>
       <div class="govuk-grid-row">
         <!-- Forms Created -->
@@ -1202,8 +1202,8 @@ exports[`Form metrics routes form-metrics display and filter form metrics should
         <p class="govuk-body-xs app-metric-caption">No difference in forms created than last month</p>
       </div>
     </div>
-    
-    
+
+
         <!-- Forms First Published -->
         <!-- Metrics tile -->
     <div class="govuk-grid-column-one-half govuk-grid-column-one-quarter-from-tablet govuk-grid-column-one-quarter-from-desktop" data-testid="headline-column-forms-first-published">
@@ -1227,8 +1227,8 @@ exports[`Form metrics routes form-metrics display and filter form metrics should
         <p class="govuk-body-xs app-metric-caption">No difference in forms first published than last month</p>
       </div>
     </div>
-    
-    
+
+
         <!-- Forms Re Published -->
         <!-- Metrics tile -->
     <div class="govuk-grid-column-one-half govuk-grid-column-one-quarter-from-tablet govuk-grid-column-one-quarter-from-desktop" data-testid="headline-column-form-re-published">
@@ -1252,8 +1252,8 @@ exports[`Form metrics routes form-metrics display and filter form metrics should
         <p class="govuk-body-xs app-metric-caption">No difference in  re-published than last month</p>
       </div>
     </div>
-    
-    
+
+
         <!-- Form Submissions -->
         <!-- Metrics tile -->
     <div class="govuk-grid-column-one-half govuk-grid-column-one-quarter-from-tablet govuk-grid-column-one-quarter-from-desktop" data-testid="headline-column-form-submissions">
@@ -1277,15 +1277,15 @@ exports[`Form metrics routes form-metrics display and filter form metrics should
         <p class="govuk-body-xs app-metric-caption">No difference in submissions  than last month</p>
       </div>
     </div>
-    
+
       </div>
     </div>
-    
+
     <!-- Publishing Workflow Section -->
     <div class="govuk-!-margin-bottom-0">
       <h2 class="govuk-heading-m govuk-!-margin-bottom-4">Publishing workflow</h2>
       <div class="govuk-grid-row">
-    
+
         <!-- Forms in Draft -->
         <!-- Metrics tile -->
     <div class="govuk-grid-column-one-half govuk-grid-column-one-quarter-from-tablet govuk-grid-column-one-quarter-from-desktop" data-testid="headline-column-forms-in-draft">
@@ -1309,8 +1309,8 @@ exports[`Form metrics routes form-metrics display and filter form metrics should
         <p class="govuk-body-xs app-metric-caption">No difference in forms  than last month</p>
       </div>
     </div>
-    
-    
+
+
         <!-- Average Time to Publish -->
         <!-- Metrics tile -->
     <div class="govuk-grid-column-one-half govuk-grid-column-one-quarter-from-tablet govuk-grid-column-one-quarter-from-desktop" data-testid="headline-column-average-time-to-publish">
@@ -1334,7 +1334,7 @@ exports[`Form metrics routes form-metrics display and filter form metrics should
         <p class="govuk-body-xs app-metric-caption">No difference in days  than last month</p>
       </div>
     </div>
-    
+
       </div>
     </div>
   </div>
@@ -1342,9 +1342,9 @@ exports[`Form metrics routes form-metrics display and filter form metrics should
     <!-- Form Activity Section -->
     <div class="govuk-!-margin-bottom-6">
       <span class="govuk-caption-m">1 January 2025 to 1 January 2026</span>
-    
+
       <h2 class="govuk-heading-l">All time</h2>
-    
+
       <h2 class="govuk-heading-m govuk-!-margin-bottom-4">Form activity</h2>
       <div class="govuk-grid-row">
         <!-- Forms Created -->
@@ -1370,8 +1370,8 @@ exports[`Form metrics routes form-metrics display and filter form metrics should
         <p class="govuk-body-xs app-metric-caption">No difference in forms created than last year</p>
       </div>
     </div>
-    
-    
+
+
         <!-- Forms First Published -->
         <!-- Metrics tile -->
     <div class="govuk-grid-column-one-half govuk-grid-column-one-quarter-from-tablet govuk-grid-column-one-quarter-from-desktop" data-testid="headline-column-forms-first-published">
@@ -1395,8 +1395,8 @@ exports[`Form metrics routes form-metrics display and filter form metrics should
         <p class="govuk-body-xs app-metric-caption">No difference in forms first published than last year</p>
       </div>
     </div>
-    
-    
+
+
         <!-- Forms Re Published -->
         <!-- Metrics tile -->
     <div class="govuk-grid-column-one-half govuk-grid-column-one-quarter-from-tablet govuk-grid-column-one-quarter-from-desktop" data-testid="headline-column-form-re-published">
@@ -1420,8 +1420,8 @@ exports[`Form metrics routes form-metrics display and filter form metrics should
         <p class="govuk-body-xs app-metric-caption">No difference in  re-published than last year</p>
       </div>
     </div>
-    
-    
+
+
         <!-- Form Submissions -->
         <!-- Metrics tile -->
     <div class="govuk-grid-column-one-half govuk-grid-column-one-quarter-from-tablet govuk-grid-column-one-quarter-from-desktop" data-testid="headline-column-form-submissions">
@@ -1445,15 +1445,15 @@ exports[`Form metrics routes form-metrics display and filter form metrics should
         <p class="govuk-body-xs app-metric-caption">No difference in submissions  than last year</p>
       </div>
     </div>
-    
+
       </div>
     </div>
-    
+
     <!-- Publishing Workflow Section -->
     <div class="govuk-!-margin-bottom-0">
       <h2 class="govuk-heading-m govuk-!-margin-bottom-4">Publishing workflow</h2>
       <div class="govuk-grid-row">
-    
+
         <!-- Forms in Draft -->
         <!-- Metrics tile -->
     <div class="govuk-grid-column-one-half govuk-grid-column-one-quarter-from-tablet govuk-grid-column-one-quarter-from-desktop" data-testid="headline-column-forms-in-draft">
@@ -1477,8 +1477,8 @@ exports[`Form metrics routes form-metrics display and filter form metrics should
         <p class="govuk-body-xs app-metric-caption">No difference in forms  than last year</p>
       </div>
     </div>
-    
-    
+
+
         <!-- Average Time to Publish -->
         <!-- Metrics tile -->
     <div class="govuk-grid-column-one-half govuk-grid-column-one-quarter-from-tablet govuk-grid-column-one-quarter-from-desktop" data-testid="headline-column-average-time-to-publish">
@@ -1502,7 +1502,7 @@ exports[`Form metrics routes form-metrics display and filter form metrics should
         <p class="govuk-body-xs app-metric-caption">No difference in days  than last year</p>
       </div>
     </div>
-    
+
       </div>
     </div>
   </div>
@@ -1512,7 +1512,7 @@ exports[`Form metrics routes form-metrics display and filter form metrics should
     <div class="moj-filter-layout">
       <div class="moj-filter-layout__filter" style="display: none">
 
-        
+
 <div class="moj-filter" data-module="moj-filter">
 
   <div class="moj-filter__header">
@@ -1522,7 +1522,7 @@ exports[`Form metrics routes form-metrics display and filter form metrics should
     </div>
 
     <div class="moj-filter__header-action">
-      
+
     </div>
 
   </div>
@@ -1705,7 +1705,7 @@ exports[`Form metrics routes form-metrics display and filter form metrics should
 
   </div>
 
-    
+
     <script>
       // Handle retention of current tab after switch of radios
       function setCurrentTab(tab) {
@@ -2031,7 +2031,7 @@ exports[`Form metrics routes form-metrics regenerate should render regenerate fo
 
 
 
-    
+
 <div id="main-content" class="app-masthead">
   <div class="govuk-width-container app-width-container--wide">
     <div class="govuk-grid-row">
@@ -2053,7 +2053,7 @@ exports[`Form metrics routes form-metrics regenerate should render regenerate fo
   <div class="govuk-width-container app-width-container--wide">
     <div class="govuk-grid-row">
 <div class="govuk-grid-column-full">
-  
+
     <form method="post" action="#">
       <h2 class="govuk-heading-l">Regenerating metrics</h2>
       <p class="govuk-body">This will clear out the 'metrics' collection in the 'forms-audit-api' database, and regenerate a full history of metrics.</p>
@@ -2078,7 +2078,7 @@ exports[`Form metrics routes form-metrics regenerate should render regenerate fo
 
   </div>
 
-    
+
   </main>
 
 

@@ -296,7 +296,6 @@ export const MetricsTileConfig =
         grouped: false
       }
     },
-
     // Copy page tiles
     [CopyPageMetricName.CopyPage]: {
       noun: 'copied page',
