@@ -24,6 +24,7 @@ import { publishPlatformMetricsDownloadRequestedEvent } from '~/src/messaging/pu
 import { getMetricsAsExcel } from '~/src/models/admin/metrics-excel.js'
 import {
   FORM_ACTIVITY_TAB,
+  buildMetricsTabs,
   buildMetricsViewModel,
   getPeriodNameFromSlug,
   metricsDrilldownViewModel
@@ -171,7 +172,8 @@ export default [
           text: 'Back to admin tools',
           href: ROUTE_ADMIN_INDEX
         },
-        navigation
+        navigation,
+        metricsTabs: buildMetricsTabs(tab)
       }
 
       if (!model) {

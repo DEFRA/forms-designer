@@ -36,25 +36,7 @@
 
   {{ appPageNavigation({
     extraClasses: "govuk-!-margin-bottom-8",
-    navItems: [
-      {
-        title: "Form activity",
-        href: "/admin/form-metrics/form-activity/all?restoreFilter=Y",
-        active: true
-      },
-      {
-        title: "Component usage",
-        href: "/admin/form-metrics/component-usage"
-      },
-      {
-        title: "Sign-in",
-        href: "/admin/form-metrics/sign-in"
-      },
-      {
-        title: "Copy answers",
-        href: "/admin/form-metrics/copy-answers"
-      }
-    ]
+    navItems: metricsTabs
   }) }}
 
   <form action="#" method="post">
