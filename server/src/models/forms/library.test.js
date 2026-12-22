@@ -318,12 +318,6 @@ describe('Forms Library Models', () => {
                   formaction: `${formPath}/manage-form/make-draft-live`
                 }
               }
-            ],
-            links: [
-              {
-                text: 'Delete draft',
-                href: `${formPath}/delete-draft`
-              }
             ]
           }
         })
@@ -368,12 +362,6 @@ describe('Forms Library Models', () => {
                 attributes: {
                   formaction: `${formPath}/manage-form/make-draft-live`
                 }
-              }
-            ],
-            links: [
-              {
-                text: 'Delete draft',
-                href: `${formPath}/delete-draft`
               }
             ]
           }

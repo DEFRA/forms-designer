@@ -291,15 +291,7 @@ export function overviewViewModel(metadata, formDef, notification) {
               text: 'Create draft to edit'
             }
           ].concat(extraButtons)
-        : draftButtons.concat(extraButtons),
-      links: metadata.draft
-        ? [
-            {
-              text: 'Delete draft',
-              href: deleteDraftHref
-            }
-          ]
-        : []
+        : draftButtons.concat(extraButtons)
     },
     previewUrl: config.previewUrl,
     notification,
