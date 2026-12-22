@@ -7,13 +7,15 @@ import {
 import { getFormMetrics, getFunctionalAreaMetrics } from '~/src/lib/metrics.js'
 import { FORM_NOT_FOUND } from '~/src/models/admin/metrics-constants.js'
 import {
+  mapCopyActivityFormRows,
+  mapCopyActivityMetrics
+} from '~/src/models/admin/metrics-copy-activity.js'
+import {
   mapCopyAnswersFormRows,
   mapCopyAnswersMetrics
 } from '~/src/models/admin/metrics-copy-answers.js'
-import {
-  mapCopyPageFormRows,
-  mapCopyPageMetrics
-} from '~/src/models/admin/metrics-copy-page.js'
+import { copyFormConfig } from '~/src/models/admin/metrics-copy-form.js'
+import { copyPageConfig } from '~/src/models/admin/metrics-copy-page.js'
 import {
   componentUsageFeatures,
   componentUsageFormStructures,
@@ -71,6 +73,7 @@ export const FORM_ACTIVITY_TAB = 'form-activity'
 const SIGN_IN_TAB = 'sign-in'
 const COPY_ANSWERS_TAB = 'copy-answers'
 const COPY_PAGE_TAB = 'copy-page'
+const COPY_FORM_TAB = 'copy-form'
 
 /**
  * @typedef {object} MetricsTabItem
@@ -108,6 +111,11 @@ const METRICS_TABS = [
     tab: COPY_PAGE_TAB,
     title: 'Copy page',
     href: `/admin/form-metrics/${COPY_PAGE_TAB}`
+  },
+  {
+    tab: COPY_FORM_TAB,
+    title: 'Copy form',
+    href: `/admin/form-metrics/${COPY_FORM_TAB}`
   }
 ]
 
@@ -492,23 +500,26 @@ export function metricsCopyAnswersViewModel(metrics) {
 
   return {
     overviewMetrics: mapCopyAnswersMetrics(metrics.totals, tilePeriodNames),
-    formMetricRows: sortMetricRows(rows, {})
+    formMetricRows: rows
   }
 }
 
 /**
+ * View model for a 'copy' activity tab, such as copy page or copy form
+ * @param {CopyActivityConfig} config - which copy activity's metrics and titles to use
  * @param {{ overview?: FormOverviewMetric[], totals?: FunctionalAreaTotalsMetric }} metrics
  */
-export function metricsCopyPageViewModel(metrics) {
-  // This check ensures that if there are no overview metrics, the function returns undefined early.
+export function metricsCopyActivityViewModel(config, metrics) {
+  // This check ensures that if there are no totals, the function returns undefined early.
   if (!metrics.totals) {
     return undefined
   }
 
-  const rowsForEachPeriod = mapCopyPageFormRows(metrics)
+  const rowsForEachPeriod = mapCopyActivityFormRows(config, metrics)
 
   return {
-    overviewMetrics: mapCopyPageMetrics(
+    overviewMetrics: mapCopyActivityMetrics(
+      config,
       metrics.totals,
       tilePeriodNames,
       rowsForEachPeriod
@@ -550,8 +561,14 @@ export async function buildMetricsViewModel(tab, filter, activityType) {
     const copyPageMetrics = await getFunctionalAreaMetrics(
       FunctionalAreaType.CopyPage
     )
-    model = metricsCopyPageViewModel(copyPageMetrics)
+    model = metricsCopyActivityViewModel(copyPageConfig, copyPageMetrics)
     viewName = 'admin/form-metrics-copy-page'
+  } else if (tab === COPY_FORM_TAB) {
+    const copyFormMetrics = await getFunctionalAreaMetrics(
+      FunctionalAreaType.CopyForm
+    )
+    model = metricsCopyActivityViewModel(copyFormConfig, copyFormMetrics)
+    viewName = 'admin/form-metrics-copy-form'
   } else {
     return {
       validTab: false,
@@ -567,6 +584,7 @@ export async function buildMetricsViewModel(tab, filter, activityType) {
 }
 
 /**
+ * @import { CopyActivityConfig } from '~/src/models/admin/metrics-copy-activity.js'
  * @import { FormDrilldownMetric, FormMetricName, FormOverviewMetric, FormTotalsMetric, FunctionalAreaTotalsMetric } from '@defra/forms-model'
  * @import { ComponentUsageFeature, ComponentUsageFormStructure, ComponentUsageQuestionType, FilterAndSortCriteria, FilterCriteria, FormTilesView, SortCriteria, TableRowMetric } from '~/src/models/admin/metrics-types.js'
  */

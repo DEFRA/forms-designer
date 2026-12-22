@@ -1,18 +1,20 @@
 import { CopyAnswersMetricName } from '@defra/forms-model'
-import { format, startOfDay, subDays } from 'date-fns'
+import { startOfDay, subDays } from 'date-fns'
 
 import {
   ALL_TIME_TEXT,
   COPY_ANSWERS_FORMS_SUB_TITLE,
   COPY_ANSWERS_FORMS_TITLE,
   COPY_ANSWERS_SUBMISSIONS_TITLE,
-  FULL_DATE_MASK,
   LAST_30_DAYS_TEXT,
   LAST_7_DAYS_TEXT,
   SEVEN_DAYS,
   THIRTY_DAYS
 } from '~/src/models/admin/metrics-constants.js'
-import { createTile } from '~/src/models/admin/metrics-helper.js'
+import {
+  createTile,
+  formatDateOrUndefined
+} from '~/src/models/admin/metrics-helper.js'
 
 /**
  * @param {FunctionalAreaTotalsMetric} totals
@@ -58,18 +60,28 @@ export function mapCopyAnswersMetrics(totals, tilePeriodNames) {
 }
 
 /**
+ * Maps the forms with copy answers to table rows, most submissions first, then by form name and status
  * @param {{ overview?: FormOverviewMetric[], totals?: FunctionalAreaTotalsMetric }} metrics
  * @returns {TableRowMetric[]}
  */
 export function mapCopyAnswersFormRows(metrics) {
-  return (metrics.overview ?? []).map(
-    (metric) =>
-      /** @type {TableRowMetric} */ ({
-        ...metric.summaryMetrics,
-        formName: /** @type {string} */ (metric.summaryMetrics.name),
-        submissions: metric.submissionsCount
-      })
-  )
+  return [...(metrics.overview ?? [])]
+    .sort(
+      (a, b) =>
+        b.submissionsCount - a.submissionsCount ||
+        String(a.summaryMetrics.name).localeCompare(
+          String(b.summaryMetrics.name)
+        ) ||
+        a.formStatus.localeCompare(b.formStatus)
+    )
+    .map(
+      (metric) =>
+        /** @type {TableRowMetric} */ ({
+          ...metric.summaryMetrics,
+          formName: /** @type {string} */ (metric.summaryMetrics.name),
+          submissions: metric.submissionsCount
+        })
+    )
 }
 
 /**
@@ -96,12 +108,8 @@ export function mapCopyAnswersTiles(
     language: undefined
   }
   return /** @type {FormTilesView} */ ({
-    fromDate: dateRange.fromDate
-      ? format(dateRange.fromDate, FULL_DATE_MASK)
-      : undefined,
-    toDate: dateRange.toDate
-      ? format(dateRange.toDate, FULL_DATE_MASK)
-      : undefined,
+    fromDate: formatDateOrUndefined(dateRange.fromDate),
+    toDate: formatDateOrUndefined(dateRange.toDate),
     title,
     subtitle,
     tiles: {

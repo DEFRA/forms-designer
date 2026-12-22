@@ -1,5 +1,5 @@
 import { SigninMetricName } from '@defra/forms-model'
-import { format, startOfDay, subDays } from 'date-fns'
+import { startOfDay, subDays } from 'date-fns'
 
 import {
   ACCOUNT_DELETIONS_TITLE,
@@ -7,7 +7,6 @@ import {
   ACCOUNT_RECOVERY_JOURNEYS_TITLE,
   ALL_TIME_TEXT,
   EMAIL_ADDRESS_UPDATES_TITLE,
-  FULL_DATE_MASK,
   INCORRECT_CODE_ENTERED_TITLE,
   LAST_30_DAYS_TEXT,
   LAST_7_DAYS_TEXT,
@@ -19,7 +18,10 @@ import {
   THIRTY_DAYS,
   TOO_MANY_CODE_REQUESTS_TITLE
 } from '~/src/models/admin/metrics-constants.js'
-import { createTile } from '~/src/models/admin/metrics-helper.js'
+import {
+  createTile,
+  formatDateOrUndefined
+} from '~/src/models/admin/metrics-helper.js'
 
 const INVERT_COLOURS = { invertColours: true }
 
@@ -90,12 +92,8 @@ export function mapSigninTiles(
     language: undefined
   }
   return /** @type {FormTilesView} */ ({
-    fromDate: dateRange.fromDate
-      ? format(dateRange.fromDate, FULL_DATE_MASK)
-      : undefined,
-    toDate: dateRange.toDate
-      ? format(dateRange.toDate, FULL_DATE_MASK)
-      : undefined,
+    fromDate: formatDateOrUndefined(dateRange.fromDate),
+    toDate: formatDateOrUndefined(dateRange.toDate),
     title,
     subtitle,
     tiles: {
