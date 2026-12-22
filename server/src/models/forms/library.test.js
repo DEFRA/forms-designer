@@ -364,10 +364,6 @@ describe('Forms Library Models', () => {
             method: 'GET',
             buttons: [
               {
-                text: 'Edit draft',
-                classes: 'govuk-button--secondary-quiet'
-              },
-              {
                 text: 'Make draft live',
                 attributes: {
                   formaction: `${formPath}/manage-form/make-draft-live`

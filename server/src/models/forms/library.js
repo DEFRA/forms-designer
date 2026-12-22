@@ -199,10 +199,6 @@ function overviewCTA(formPath, formDefinition) {
 
   const v2Buttons = [
     {
-      text: 'Edit draft',
-      classes: 'govuk-button--secondary-quiet'
-    },
-    {
       text: 'Make draft live',
       attributes: {
         formaction: `${formPath}/manage-form/make-draft-live`
