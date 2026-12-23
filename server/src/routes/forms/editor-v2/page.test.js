@@ -157,6 +157,40 @@ describe('Editor v2 page routes', () => {
     ).toBeInTheDocument()
   })
 
+  test('GET copy-confirmation - should show HTML in the page title as text', async () => {
+    const title = "<img src=x onerror=alert('R4')> & more"
+    const [firstPage, secondPage, ...otherPages] =
+      testFormDefinitionWithTwoPagesAndQuestions.pages
+
+    jest.mocked(forms.get).mockResolvedValueOnce(testFormMetadata)
+    jest.mocked(forms.getDraftFormDefinition).mockResolvedValueOnce({
+      ...testFormDefinitionWithTwoPagesAndQuestions,
+      pages: [firstPage, { ...secondPage, title }, ...otherPages]
+    })
+
+    const options = {
+      method: 'get',
+      url: '/library/my-form-slug/editor-v2/page/p2/copy-confirmation',
+      auth
+    }
+
+    const { container, document } = await renderResponse(server, options)
+
+    expect(document.querySelector('[onerror]')).toBeNull()
+    expect(
+      container.getByText(`Are you sure you want to copy Page 2, "${title}"?`)
+    ).toBeInTheDocument()
+    expect(
+      container.getByText(
+        `A copy will be added after this page and named "${title} (copy)".`
+      )
+    ).toBeInTheDocument()
+    // The title is only escaped for display, so the copy keeps the original text
+    expect(document.querySelector('input[name="copyTitle"]')).toHaveValue(
+      `${title} (copy)`
+    )
+  })
+
   test('POST copy-confirmation - should copy the page and redirect to the new page', async () => {
     jest.mocked(forms.get).mockResolvedValueOnce(testFormMetadata)
     jest.mocked(copyPage).mockResolvedValueOnce('new-page-id')

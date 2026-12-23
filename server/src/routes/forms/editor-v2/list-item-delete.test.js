@@ -65,6 +65,26 @@ describe('Editor v2 list item delete routes', () => {
     )
   })
 
+  test('GET - should show HTML in the list item as text', async () => {
+    const text = "<img src=x onerror=alert('R4')>"
+    jest.mocked(forms.get).mockResolvedValueOnce(testFormMetadata)
+    jest.mocked(getQuestionSessionState).mockReturnValueOnce({
+      ...mockState,
+      listItems: [{ id: '2', text, value: 'value2' }]
+    })
+
+    const options = {
+      method: 'get',
+      url: '/library/my-form-slug/editor-v2/page/p1/question/q1/details/12345/delete-list-item/2',
+      auth
+    }
+
+    const { container, document } = await renderResponse(server, options)
+
+    expect(document.querySelector('[onerror]')).toBeNull()
+    expect(container.getByText(`List item: ${text}`)).toBeInTheDocument()
+  })
+
   test('POST - should delete item and redirect to item list in question page', async () => {
     jest.mocked(forms.get).mockResolvedValueOnce(testFormMetadata)
     jest.mocked(getQuestionSessionState).mockReturnValueOnce(mockState)

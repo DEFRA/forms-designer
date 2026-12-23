@@ -1,4 +1,5 @@
 import { buildErrorList } from '~/src/common/helpers/build-error-details.js'
+import * as render from '~/src/common/nunjucks/render.js'
 import {
   SAVE_AND_CONTINUE,
   baseModelFields,
@@ -143,7 +144,10 @@ export function copyPageConfirmationPageViewModel(
       text: definition.name
     },
     bodyHeadingText: `Are you sure you want to copy Page ${pageNum}, "${pageTitle}"?`,
-    bodyText: `<p class="govuk-body">A copy will be added after this page and named "${copyTitle}".</p>
+    bodyText: `${render.string(
+      '<p class="govuk-body">A copy will be added after this page and named "{{ copyTitle }}".</p>',
+      { context: { copyTitle } }
+    )}
       <p class="govuk-body">Rename the copy so it is clear what the page is for.</p>
       <p class="govuk-body">This page has ${questionCount} ${questionCount === 1 ? 'question' : 'questions'}.</p>
       <p class="govuk-body">Page conditions will not be copied.</p>

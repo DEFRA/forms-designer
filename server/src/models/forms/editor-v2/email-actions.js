@@ -1,6 +1,7 @@
 import { isConditionWrapperV2 } from '@defra/forms-model'
 
 import { buildErrorList } from '~/src/common/helpers/build-error-details.js'
+import * as render from '~/src/common/nunjucks/render.js'
 import { getFormSpecificNavigation } from '~/src/models/forms/editor-v2/common.js'
 import { editorv2Path, formOverviewPath } from '~/src/models/links.js'
 
@@ -401,7 +402,11 @@ export function removeAllEmailsViewModel(metadata, definition) {
   const listHref = editorv2Path(metadata.slug, EMAIL_ACTIONS_PATH)
 
   const items = outputs
-    .map((output) => `<li>${describeOutput(definition, output)}</li>`)
+    .map((output) =>
+      render.string('<li>{{ description }}</li>', {
+        context: { description: describeOutput(definition, output) }
+      })
+    )
     .join('')
 
   return {

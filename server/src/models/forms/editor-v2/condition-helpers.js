@@ -5,6 +5,7 @@ import {
   isConditionWrapperV2
 } from '@defra/forms-model'
 
+import * as render from '~/src/common/nunjucks/render.js'
 import { getPageFromDefinition } from '~/src/lib/utils.js'
 
 /**
@@ -47,6 +48,47 @@ export function toPresentationStringV2(conditionWrapper, definition) {
 }
 
 /**
+ * @param {string} text
+ */
+function escapeHtml(text) {
+  return render.string('{{ text }}', { context: { text } })
+}
+
+/**
+ * Escapes the text an author can enter (question titles, answers and condition
+ * names), so that it is safe to include in the presentation HTML
+ * @template {ConditionData | ConditionRefData | ConditionGroupData} T
+ * @param {T} condition
+ * @returns {T}
+ */
+function escapeConditionText(condition) {
+  if ('conditions' in condition) {
+    return {
+      ...condition,
+      conditions: condition.conditions.map(escapeConditionText)
+    }
+  }
+
+  if ('conditionDisplayName' in condition) {
+    return {
+      ...condition,
+      conditionDisplayName: escapeHtml(condition.conditionDisplayName)
+    }
+  }
+
+  const { field, value } = condition
+
+  return {
+    ...condition,
+    field: { ...field, display: escapeHtml(field.display) },
+    value:
+      'display' in value
+        ? { ...value, display: escapeHtml(value.display) }
+        : value
+  }
+}
+
+/**
  * Gets the presentation HTML for a V2 condition wrapper
  * @param {ConditionWrapperV2} conditionWrapper - The V2 condition wrapper
  * @param {FormDefinition} definition - The form definition containing pages, conditions, and lists
@@ -54,7 +96,9 @@ export function toPresentationStringV2(conditionWrapper, definition) {
  */
 export function toPresentationHtmlV2(conditionWrapper, definition) {
   const conditionAsV1 = getConditionAsV1(conditionWrapper, definition)
-  return ConditionsModel.from(conditionAsV1.value).toPresentationHtml()
+  return ConditionsModel.from(
+    escapeConditionText(conditionAsV1.value)
+  ).toPresentationHtml()
 }
 
 /**
