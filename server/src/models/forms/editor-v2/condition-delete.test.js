@@ -222,6 +222,43 @@ describe('editor-v2 - condition-delete model', () => {
       expect(result.buttons[0].text).toBe('Back to conditions')
     })
 
+    it('escapes HTML in the name of a condition that references it', () => {
+      const definition = buildDefinition({
+        pages: [
+          buildQuestionPage({
+            id: pageId,
+            components: [testComponent]
+          })
+        ],
+        conditions: [
+          mockConditionV2,
+          {
+            id: 'joined-condition',
+            displayName: '<img src=x onerror=alert(1)>',
+            items: [
+              {
+                id: 'joined-item',
+                conditionId,
+                operator: OperatorName.Is,
+                type: ConditionType.StringValue,
+                value: true
+              }
+            ]
+          }
+        ]
+      })
+
+      const result = deleteConditionConfirmationPageViewModel(
+        metadata,
+        definition,
+        conditionId
+      )
+
+      expect(result.bodyWarning?.html).toContain(
+        '<li>Condition: &lt;img src=x onerror=alert(1)&gt;</li>'
+      )
+    })
+
     it('names both blockers when a payment and a condition reference it', () => {
       const paymentComponent = buildPaymentComponent({
         id: 'pf-1',

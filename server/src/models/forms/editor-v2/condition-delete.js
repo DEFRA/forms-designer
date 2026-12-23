@@ -1,6 +1,7 @@
 import { getConditionV2 } from '@defra/forms-model'
 
 import { buildSimpleErrorList } from '~/src/common/helpers/build-error-details.js'
+import * as render from '~/src/common/nunjucks/render.js'
 import { findConditionReferences } from '~/src/lib/condition-references.js'
 import {
   baseModelFields,
@@ -181,8 +182,10 @@ export function deleteConditionConfirmationPageViewModel(
         (pageNumber) =>
           `<li>Conditional payment amount on page ${pageNumber}</li>`
       ),
-      ...conditions.map(
-        (reference) => `<li>Condition: ${reference.conditionName}</li>`
+      ...conditions.map(({ conditionName }) =>
+        render.string('<li>Condition: {{ conditionName }}</li>', {
+          context: { conditionName }
+        })
       )
     ]
 
@@ -201,9 +204,16 @@ export function deleteConditionConfirmationPageViewModel(
   // listed together so the author sees everything the delete touches.
   const affectedItems = [
     ...pages.map((page) => `<li>Page ${page.pageNumber}</li>`),
-    ...outputs.map(
-      (output) =>
-        `<li>Emails sent to ${output.emailAddress} (${formatOutputDescription(output.audience, output.version)}) - this output will be deleted</li>`
+    ...outputs.map(({ emailAddress, audience, version }) =>
+      render.string(
+        '<li>Emails sent to {{ emailAddress }} ({{ format }}) - this output will be deleted</li>',
+        {
+          context: {
+            emailAddress,
+            format: formatOutputDescription(audience, version)
+          }
+        }
+      )
     )
   ]
 

@@ -11,6 +11,7 @@ import {
 } from '@defra/forms-model'
 
 import { formatCurrency } from '~/src/common/nunjucks/filters/format-currency.js'
+import * as render from '~/src/common/nunjucks/render.js'
 import config from '~/src/config.js'
 import {
   getFormSpecificNavigation,
@@ -87,15 +88,23 @@ export function mapCondition(conditionDetails) {
       text: 'Page shown when'
     },
     value: {
-      html: `<ul class="govuk-list">
+      html: render.string(
+        `<ul class="govuk-list">
         <li class="govuk-!-margin-bottom-2" style="display: flex; align-items: flex-start;">
           <span class="govuk-checkboxes__tick green-tick">✓</span>
           <div>
-            <span class="govuk-!-font-weight-bold">${conditionDetails.pageConditionDetails?.displayName}</span>
-            <div class="govuk-!-margin-left-3 govuk-!-margin-top-1 with-ellipsis">${conditionDetails.pageConditionPresentationString}</div>
+            <span class="govuk-!-font-weight-bold">{{ displayName }}</span>
+            <div class="govuk-!-margin-left-3 govuk-!-margin-top-1 with-ellipsis">{{ presentationString }}</div>
           </div>
         </li>
-      </ul>`
+      </ul>`,
+        {
+          context: {
+            displayName: conditionDetails.pageConditionDetails?.displayName,
+            presentationString: conditionDetails.pageConditionPresentationString
+          }
+        }
+      )
     }
   }
 }
@@ -111,7 +120,10 @@ export function mapMarkdown(component, isSummary) {
       text: isSummary ? 'Declaration' : 'Guidance'
     },
     value: {
-      html: `<pre class="break-on-newlines"><p class="govuk-body">${component.content}</p></pre>`,
+      html: render.string(
+        '<pre class="break-on-newlines"><p class="govuk-body">{{ content }}</p></pre>',
+        { context: { content: component.content } }
+      ),
       classes: 'with-ellipsis'
     }
   }

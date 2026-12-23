@@ -71,6 +71,28 @@ describe('Editor v2 question delete routes', () => {
     )
   })
 
+  test('GET - should show HTML in the page title as text', async () => {
+    const title = "<img src=x onerror=alert('R4')>"
+    const [firstPage, ...otherPages] = testFormDefinitionWithSinglePage.pages
+
+    jest.mocked(forms.get).mockResolvedValueOnce(testFormMetadata)
+    jest.mocked(forms.getDraftFormDefinition).mockResolvedValueOnce({
+      ...testFormDefinitionWithSinglePage,
+      pages: [{ ...firstPage, title }, ...otherPages]
+    })
+
+    const options = {
+      method: 'get',
+      url: '/library/my-form-slug/editor-v2/page/p1/delete',
+      auth
+    }
+
+    const { container, document } = await renderResponse(server, options)
+
+    expect(document.querySelector('[onerror]')).toBeNull()
+    expect(container.getByText(title)).toBeInTheDocument()
+  })
+
   test('GET - should render correct content in the view when deleting a question', async () => {
     jest.mocked(forms.get).mockResolvedValueOnce(testFormMetadata)
     jest

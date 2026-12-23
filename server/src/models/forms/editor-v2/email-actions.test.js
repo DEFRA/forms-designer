@@ -222,6 +222,23 @@ describe('email actions view model', () => {
       )
     })
 
+    test('should escape HTML in a condition name', () => {
+      const model = removeAllEmailsViewModel(
+        testFormMetadata,
+        buildDefinition({
+          ...definitionWithOutputs,
+          conditions: definitionWithOutputs.conditions.map((condition) => ({
+            ...condition,
+            displayName: '<img src=x onerror=alert(1)>'
+          }))
+        })
+      )
+
+      expect(model.bodyWarning.html).toContain(
+        'sent: &lt;img src=x onerror=alert(1)&gt;</li>'
+      )
+    })
+
     test('should word the warning for a single address', () => {
       const model = removeAllEmailsViewModel(
         testFormMetadata,

@@ -340,7 +340,7 @@ describe('editor-v2 - pages model', () => {
         '<span class="govuk-!-font-weight-bold">isBobV2</span>'
       )
       expect(resPageCondition[0].value?.html).toContain(
-        "<div class=\"govuk-!-margin-left-3 govuk-!-margin-top-1 with-ellipsis\">'What is your full name' is 'bob'</div>"
+        '<div class="govuk-!-margin-left-3 govuk-!-margin-top-1 with-ellipsis">&#39;What is your full name&#39; is &#39;bob&#39;</div>'
       )
     })
   })
@@ -434,12 +434,48 @@ describe('editor-v2 - pages model', () => {
           <span class="govuk-checkboxes__tick green-tick">✓</span>
           <div>
             <span class="govuk-!-font-weight-bold">My first condition</span>
-            <div class="govuk-!-margin-left-3 govuk-!-margin-top-1 with-ellipsis">'What is your favourite colour' is 'Red'</div>
+            <div class="govuk-!-margin-left-3 govuk-!-margin-top-1 with-ellipsis">&#39;What is your favourite colour&#39; is &#39;Red&#39;</div>
           </div>
         </li>
       </ul>`
         }
       })
+    })
+  })
+
+  describe('escaping', () => {
+    const script = '<img src=x onerror=alert(1)>'
+    const escaped = '&lt;img src=x onerror=alert(1)&gt;'
+
+    test('should escape HTML in condition names and wording', () => {
+      const { value } = mapCondition(
+        /** @type {ConditionDetails} */ ({
+          pageConditionDetails: { displayName: `Name ${script}` },
+          pageConditionPresentationString: `Wording ${script}`
+        })
+      )
+
+      expect(value).toHaveProperty(
+        'html',
+        expect.stringContaining(`Name ${escaped}`)
+      )
+      expect(value).toHaveProperty(
+        'html',
+        expect.stringContaining(`Wording ${escaped}`)
+      )
+      expect(value).toHaveProperty('html', expect.not.stringContaining('<img'))
+    })
+
+    test('should escape HTML in guidance', () => {
+      const { value } = mapMarkdown(
+        /** @type {MarkdownComponent} */ ({ content: script }),
+        false
+      )
+
+      expect(value).toHaveProperty(
+        'html',
+        `<pre class="break-on-newlines"><p class="govuk-body">${escaped}</p></pre>`
+      )
     })
   })
 

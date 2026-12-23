@@ -1,6 +1,7 @@
 import { FormStatus, isConditionWrapperV2 } from '@defra/forms-model'
 
 import { buildErrorList } from '~/src/common/helpers/build-error-details.js'
+import * as render from '~/src/common/nunjucks/render.js'
 import { findConditionReferences } from '~/src/lib/condition-references.js'
 import {
   baseModelFields,
@@ -57,7 +58,15 @@ export function buildConditionsTable(slug, definition) {
 
       return [
         {
-          html: `<span class="govuk-!-font-weight-bold">${condition.displayName}</span><p>${toPresentationHtmlV2(condition, definition)}</p>`
+          html: render.string(
+            '<span class="govuk-!-font-weight-bold">{{ displayName }}</span><p>{{ presentationHtml | safe }}</p>',
+            {
+              context: {
+                displayName: condition.displayName,
+                presentationHtml: toPresentationHtmlV2(condition, definition)
+              }
+            }
+          )
         },
         {
           html: usedIn.join('<br>'),

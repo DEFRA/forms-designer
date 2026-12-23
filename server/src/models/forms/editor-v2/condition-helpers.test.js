@@ -1,4 +1,4 @@
-import { ConditionType, OperatorName } from '@defra/forms-model'
+import { ConditionType, Coordinator, OperatorName } from '@defra/forms-model'
 import {
   buildCheckboxComponent,
   buildDefinition,
@@ -60,6 +60,42 @@ describe('condition-helpers', () => {
       const htmlResult = toPresentationHtmlV2(mockConditionV2, definition)
       expect(typeof htmlResult).toBe('string')
       expect(htmlResult.length).toBeGreaterThan(0)
+    })
+  })
+
+  describe('toPresentationHtmlV2 escaping', () => {
+    it('should escape question titles and answers but keep its own markup', () => {
+      const script = '<img src=x onerror=alert(1)>'
+      const escaped = '&lt;img src=x onerror=alert(1)&gt;'
+      const [item] = mockConditionV2.items
+
+      /** @type {ConditionWrapperV2} */
+      const condition = {
+        ...mockConditionV2,
+        coordinator: Coordinator.AND,
+        items: [
+          /** @type {ConditionDataV2} */ ({ ...item, value: script }),
+          /** @type {ConditionDataV2} */ ({ ...item, id: 'item2' })
+        ]
+      }
+
+      const html = toPresentationHtmlV2(
+        condition,
+        buildDefinition({
+          pages: [
+            buildQuestionPage({
+              components: [{ ...testComponent, title: `Title ${script}` }]
+            })
+          ],
+          conditions: [condition],
+          lists: []
+        })
+      )
+
+      expect(html).not.toContain('<img')
+      expect(html).toContain(`Title ${escaped}`)
+      expect(html).toContain(`is '${escaped}'`)
+      expect(html).toMatch(/<[^>]+>AND<\/[^>]+>/i)
     })
   })
 
@@ -163,5 +199,5 @@ describe('condition-helpers', () => {
 })
 
 /**
- * @import { ConditionWrapperV2 } from '@defra/forms-model'
+ * @import { ConditionDataV2, ConditionWrapperV2 } from '@defra/forms-model'
  */

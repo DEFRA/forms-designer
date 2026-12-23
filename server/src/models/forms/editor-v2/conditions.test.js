@@ -436,6 +436,25 @@ describe('editor-v2 - conditions model', () => {
       expect(otherConditionHtml).toContain('govuk-!-font-weight-bold')
     })
 
+    it('should escape HTML in condition names', () => {
+      const definition = buildDefinition({
+        pages: [buildQuestionPage({ components: [testComponent] })],
+        conditions: [
+          {
+            ...regularCondition,
+            displayName: '<img src=x onerror=alert(1)>'
+          }
+        ],
+        engine: Engine.V2
+      })
+
+      const result = buildConditionsTable(metadata.slug, definition)
+
+      expect(result.rows[0][0].html).toContain(
+        '<span class="govuk-!-font-weight-bold">&lt;img src=x onerror=alert(1)&gt;</span>'
+      )
+    })
+
     it('should include edit and delete links for all conditions', () => {
       const definition = buildDefinition({
         pages: [
