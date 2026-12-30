@@ -1,3 +1,5 @@
+import { getPageTitle } from '@defra/forms-model'
+
 import { buildErrorList } from '~/src/common/helpers/build-error-details.js'
 import {
   SAVE_AND_CONTINUE,
@@ -85,7 +87,8 @@ export function pageViewModel(metadata, formDefinition, editor, validation) {
  * @returns {string}
  */
 export function getNextCopyTitle(pageTitle, definition) {
-  const pageTitles = definition.pages.map((p) => p.title)
+  // Pages without a heading are known by the title of their first question
+  const pageTitles = definition.pages.map(getPageTitle)
   const existingCopies = pageTitles
     .filter((title) => title.startsWith(`${pageTitle} (copy`))
     .map((title) => /\(copy(\d*)\)$/.exec(title))
@@ -125,7 +128,7 @@ export function copyPageConfirmationPageViewModel(
 
   const { pageIdx, page, components } = extractPageData(definition, pageId)
   const pageNum = pageIdx + 1
-  const pageTitle = page.title ? page.title : components[0]?.title
+  const pageTitle = getPageTitle(page)
   const questionCount = components.length
   const copyTitle = getNextCopyTitle(pageTitle, definition)
 

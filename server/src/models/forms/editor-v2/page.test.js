@@ -1,5 +1,5 @@
 import {
-  buildDefinition,
+  buildDefinition as buildStubDefinition,
   buildQuestionPage,
   buildTextFieldComponent
 } from '@defra/forms-model/stubs'
@@ -68,7 +68,7 @@ describe('page', () => {
     })
 
     it('should fall back to the first question title when page has no title', () => {
-      const definition = buildDefinition({
+      const definition = buildStubDefinition({
         pages: [
           buildQuestionPage({
             id: 'p1',
@@ -126,6 +126,21 @@ describe('page', () => {
     it('should handle multi-digit copy numbers', () => {
       const definition = buildDefinition(['Page one', 'Page one (copy12)'])
       expect(getNextCopyTitle('Page one', definition)).toBe('Page one (copy13)')
+    })
+
+    it('should count copies of a page that has no heading', () => {
+      const definition = buildStubDefinition({
+        pages: ['What is your name?', 'What is your name? (copy)'].map(
+          (title) =>
+            buildQuestionPage({
+              title: '',
+              components: [buildTextFieldComponent({ title })]
+            })
+        )
+      })
+      expect(getNextCopyTitle('What is your name?', definition)).toBe(
+        'What is your name? (copy1)'
+      )
     })
 
     it('should ignore titles that only start with the copy prefix', () => {
