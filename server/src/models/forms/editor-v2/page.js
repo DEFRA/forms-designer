@@ -5,6 +5,7 @@ import {
   getFormSpecificNavigation
 } from '~/src/models/forms/editor-v2/common.js'
 import { extractPageData } from '~/src/models/forms/editor-v2/pages-helper.js'
+import { determineEditUrl } from '~/src/models/forms/editor-v2/pages.js'
 import { editorv2Path, formOverviewPath } from '~/src/models/links.js'
 
 /**
@@ -111,10 +112,6 @@ export function copyPageConfirmationPageViewModel(
   definition,
   pageId
 ) {
-  const backOrCancelUrl = editorv2Path(
-    metadata.slug,
-    `page/${pageId}/questions`
-  )
   const formPath = formOverviewPath(metadata.slug)
   const navigation = getFormSpecificNavigation(
     formPath,
@@ -124,6 +121,11 @@ export function copyPageConfirmationPageViewModel(
   )
 
   const { pageIdx, page, components } = extractPageData(definition, pageId)
+  const backOrCancelUrl = determineEditUrl(
+    page,
+    false,
+    editorv2Path(metadata.slug, 'page/')
+  )
   const pageNum = pageIdx + 1
   const pageTitle = page.title ? page.title : components[0]?.title
   const questionCount = components.length

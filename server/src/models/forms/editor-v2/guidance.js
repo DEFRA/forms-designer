@@ -209,6 +209,7 @@ export function guidanceViewModel(
     formValues: validation?.formValues,
     baseUrl: editorv2Path(metadata.slug, `page/${pageId}`),
     questionId,
+    showCopyButton: Boolean(page),
     buttonText: SAVE,
     notification,
     conditionDetails,

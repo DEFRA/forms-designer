@@ -9,6 +9,7 @@ import * as forms from '~/src/lib/forms.js'
 import { redirectWithErrors } from '~/src/lib/redirect-helper.js'
 import * as viewModel from '~/src/models/forms/editor-v2/page.js'
 import { copyPageConfirmationPageViewModel } from '~/src/models/forms/editor-v2/page.js'
+import { determineEditUrl } from '~/src/models/forms/editor-v2/pages.js'
 import { editorv2Path } from '~/src/models/links.js'
 
 export const ROUTE_FULL_PATH_PAGE = `/library/{slug}/editor-v2/page/{pageId?}`
@@ -149,6 +150,16 @@ export default [
       const metadata = await forms.get(slug, token)
       const newPageId = await copyPage(metadata.id, token, pageId, copyTitle)
 
+      // Guidance pages have their own edit screen, which needs the new component id
+      const definition = await forms.getDraftFormDefinition(metadata.id, token)
+      const newPage = definition.pages.find(({ id }) => id === newPageId)
+      if (!newPage) {
+        yar.flash(sessionNames.successNotification, 'Page copied')
+        return h
+          .redirect(editorv2Path(slug, 'pages'))
+          .code(StatusCodes.SEE_OTHER)
+      }
+
       // Success banner
       yar.flash(sessionNames.successNotification, {
         html: `<h3 class="govuk-notification-banner__heading">Page copied</h3>
@@ -156,7 +167,7 @@ export default [
       })
 
       return h
-        .redirect(editorv2Path(slug, `page/${newPageId}/questions`))
+        .redirect(determineEditUrl(newPage, false, editorv2Path(slug, 'page/')))
         .code(StatusCodes.SEE_OTHER)
     },
     options: {
