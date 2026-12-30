@@ -1,3 +1,4 @@
+import { SchemaVersion } from '@defra/forms-model'
 import { StatusCodes } from 'http-status-codes'
 import Joi from 'joi'
 
@@ -230,6 +231,37 @@ describe('Editor v2 page routes', () => {
     expect($banner).toHaveTextContent('Page copied')
     expect($banner).toHaveTextContent(
       'Rename it so it is clear what the page is for.'
+    )
+  })
+
+  test('POST copy-confirmation - should go to the page list if the new page cannot be found', async () => {
+    jest.mocked(forms.get).mockResolvedValue(testFormMetadata)
+    jest.mocked(forms.getDraftFormDefinition).mockResolvedValue({
+      ...testFormDefinitionWithTwoPagesAndQuestions,
+      schema: SchemaVersion.V2
+    })
+    jest.mocked(copyPage).mockResolvedValueOnce('removed-page')
+
+    const { response } = await renderResponse(server, {
+      method: 'post',
+      url: '/library/my-form-slug/editor-v2/page/p2/copy-confirmation',
+      auth,
+      payload: { copyTitle: 'Page two (copy)' }
+    })
+
+    expect(response.statusCode).toBe(StatusCodes.SEE_OTHER)
+    const pagesUrl = '/library/my-form-slug/editor-v2/pages'
+    expect(response.headers.location).toBe(pagesUrl)
+
+    const { container } = await renderResponse(server, {
+      method: 'get',
+      url: pagesUrl,
+      auth,
+      headers: { cookie: getCookie(response) }
+    })
+
+    expect(container.getByRole('alert')).toHaveTextContent(
+      /^\s*Success\s+Page copied\s*$/
     )
   })
 
