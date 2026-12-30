@@ -4,7 +4,10 @@ import {
   buildTextFieldComponent
 } from '@defra/forms-model/stubs'
 
-import { testFormDefinitionWithTwoPagesAndQuestions } from '~/src/__stubs__/form-definition.js'
+import {
+  testFormDefinitionWithAGuidancePage,
+  testFormDefinitionWithTwoPagesAndQuestions
+} from '~/src/__stubs__/form-definition.js'
 import { testFormMetadata } from '~/src/__stubs__/form-metadata.js'
 import {
   copyPageConfirmationPageViewModel,
@@ -64,6 +67,21 @@ describe('page', () => {
         href: backUrl,
         text: 'Cancel',
         classes: 'govuk-button--secondary'
+      })
+    })
+
+    it('should go back to the guidance screen for a guidance page', () => {
+      const model = copyPageConfirmationPageViewModel(
+        testFormMetadata,
+        testFormDefinitionWithAGuidancePage,
+        'p1'
+      )
+      const guidanceUrl = '/library/my-form-slug/editor-v2/page/p1/guidance/c1'
+
+      expect(model.backLink.href).toBe(guidanceUrl)
+      expect(model.buttons[1]).toMatchObject({
+        href: guidanceUrl,
+        text: 'Cancel'
       })
     })
 

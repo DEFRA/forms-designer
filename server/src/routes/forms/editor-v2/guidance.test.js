@@ -61,10 +61,31 @@ describe('Editor v2 guidance routes', () => {
 
     expect($mainHeading).toHaveTextContent('Edit page 1: guidance')
     expect($cardHeading).toHaveTextContent('Content')
-    expect($actions).toHaveLength(4)
-    expect($actions[2]).toHaveTextContent('Save')
-    expect($actions[3]).toHaveTextContent('Manage conditions')
+    expect($actions).toHaveLength(5)
+    expect($actions[2]).toHaveTextContent('Copy page')
+    expect($actions[2]).toHaveAttribute(
+      'href',
+      '/library/my-form-slug/editor-v2/page/p1/copy-confirmation'
+    )
+    expect($actions[3]).toHaveTextContent('Save')
+    expect($actions[4]).toHaveTextContent('Manage conditions')
     expect($previewPanel).not.toBeNull()
+  })
+
+  test('GET - should not offer to copy a page that has not been saved', async () => {
+    jest.mocked(forms.get).mockResolvedValueOnce(testFormMetadata)
+    jest.mocked(forms.getDraftFormDefinition).mockResolvedValueOnce(testForm)
+
+    const { container } = await renderResponse(server, {
+      method: 'get',
+      url: '/library/my-form-slug/editor-v2/page/new/guidance/new',
+      auth
+    })
+
+    expect(container.getByRole('button', { name: 'Save' })).toBeInTheDocument()
+    expect(
+      container.queryByRole('button', { name: 'Copy page' })
+    ).not.toBeInTheDocument()
   })
 
   test('POST - should error if missing mandatory fields', async () => {

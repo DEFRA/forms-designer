@@ -7,8 +7,10 @@ import { copyPage } from '~/src/lib/editor.js'
 import { getValidationErrorsFromSession } from '~/src/lib/error-helper.js'
 import * as forms from '~/src/lib/forms.js'
 import { redirectWithErrors } from '~/src/lib/redirect-helper.js'
+import { getPageFromDefinition } from '~/src/lib/utils.js'
 import * as viewModel from '~/src/models/forms/editor-v2/page.js'
 import { copyPageConfirmationPageViewModel } from '~/src/models/forms/editor-v2/page.js'
+import { determineEditUrl } from '~/src/models/forms/editor-v2/pages.js'
 import { editorv2Path } from '~/src/models/links.js'
 
 export const ROUTE_FULL_PATH_PAGE = `/library/{slug}/editor-v2/page/{pageId?}`
@@ -149,15 +151,20 @@ export default [
       const metadata = await forms.get(slug, token)
       const newPageId = await copyPage(metadata.id, token, pageId, copyTitle)
 
+      // Guidance pages have their own edit screen, which needs the new component id
+      const definition = await forms.getDraftFormDefinition(metadata.id, token)
+      const newPage = getPageFromDefinition(definition, newPageId ?? '')
+      const editUrl = newPage
+        ? determineEditUrl(newPage, false, editorv2Path(slug, 'page/'))
+        : editorv2Path(slug, `page/${newPageId}/questions`)
+
       // Success banner
       yar.flash(sessionNames.successNotification, {
         html: `<h3 class="govuk-notification-banner__heading">Page copied</h3>
           <p class="govuk-body">Rename it so it is clear what the page is for.</p>`
       })
 
-      return h
-        .redirect(editorv2Path(slug, `page/${newPageId}/questions`))
-        .code(StatusCodes.SEE_OTHER)
+      return h.redirect(editUrl).code(StatusCodes.SEE_OTHER)
     },
     options: {
       validate: {

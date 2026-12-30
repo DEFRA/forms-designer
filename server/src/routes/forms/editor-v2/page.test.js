@@ -1,7 +1,10 @@
 import { StatusCodes } from 'http-status-codes'
 import Joi from 'joi'
 
-import { testFormDefinitionWithTwoPagesAndQuestions } from '~/src/__stubs__/form-definition.js'
+import {
+  testFormDefinitionWithAGuidancePage,
+  testFormDefinitionWithTwoPagesAndQuestions
+} from '~/src/__stubs__/form-definition.js'
 import { testFormMetadata } from '~/src/__stubs__/form-metadata.js'
 import { createServer } from '~/src/createServer.js'
 import { copyPage } from '~/src/lib/editor.js'
@@ -13,6 +16,17 @@ import { renderResponse } from '~/test/helpers/component-helpers.js'
 jest.mock('~/src/lib/forms.js')
 jest.mock('~/src/lib/error-helper.js')
 jest.mock('~/src/lib/editor.js')
+
+/**
+ * The session cookie set by the response, so a follow-up request picks up the
+ * same session and with it anything flashed to the banner
+ * @param {ServerInjectResponse<string>} response
+ */
+function getCookie(response) {
+  const cookies = /** @type {string[]} */ (response.headers['set-cookie'] ?? [])
+
+  return cookies.map((cookie) => cookie.split(';')[0]).join('; ')
+}
 
 describe('Editor v2 page routes', () => {
   /** @type {Server} */
@@ -159,7 +173,10 @@ describe('Editor v2 page routes', () => {
 
   test('POST copy-confirmation - should copy the page and redirect to the new page', async () => {
     jest.mocked(forms.get).mockResolvedValueOnce(testFormMetadata)
-    jest.mocked(copyPage).mockResolvedValueOnce('new-page-id')
+    jest
+      .mocked(forms.getDraftFormDefinition)
+      .mockResolvedValueOnce(testFormDefinitionWithTwoPagesAndQuestions)
+    jest.mocked(copyPage).mockResolvedValueOnce('p1')
 
     const options = {
       method: 'post',
@@ -174,13 +191,45 @@ describe('Editor v2 page routes', () => {
 
     expect(statusCode).toBe(StatusCodes.SEE_OTHER)
     expect(headers.location).toBe(
-      '/library/my-form-slug/editor-v2/page/new-page-id/questions'
+      '/library/my-form-slug/editor-v2/page/p1/questions'
     )
     expect(copyPage).toHaveBeenCalledWith(
       testFormMetadata.id,
       expect.anything(),
       'p2',
       'Page two (copy)'
+    )
+  })
+
+  test('POST copy-confirmation - should show the copied guidance page with a success banner', async () => {
+    jest.mocked(forms.get).mockResolvedValue(testFormMetadata)
+    jest
+      .mocked(forms.getDraftFormDefinition)
+      .mockResolvedValue(testFormDefinitionWithAGuidancePage)
+    jest.mocked(copyPage).mockResolvedValueOnce('p1')
+
+    const { response } = await renderResponse(server, {
+      method: 'post',
+      url: '/library/my-form-slug/editor-v2/page/source/copy-confirmation',
+      auth,
+      payload: { copyTitle: 'Page one (copy)' }
+    })
+
+    const guidanceUrl = '/library/my-form-slug/editor-v2/page/p1/guidance/c1'
+    expect(response.statusCode).toBe(StatusCodes.SEE_OTHER)
+    expect(response.headers.location).toBe(guidanceUrl)
+
+    const { container } = await renderResponse(server, {
+      method: 'get',
+      url: guidanceUrl,
+      auth,
+      headers: { cookie: getCookie(response) }
+    })
+
+    const $banner = container.getByRole('alert')
+    expect($banner).toHaveTextContent('Page copied')
+    expect($banner).toHaveTextContent(
+      'Rename it so it is clear what the page is for.'
     )
   })
 
@@ -204,5 +253,5 @@ describe('Editor v2 page routes', () => {
 })
 
 /**
- * @import { Server } from '@hapi/hapi'
+ * @import { Server, ServerInjectResponse } from '@hapi/hapi'
  */
