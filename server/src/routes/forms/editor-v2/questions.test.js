@@ -9,6 +9,7 @@ import { StatusCodes } from 'http-status-codes'
 import Joi from 'joi'
 
 import {
+  buildPaymentComponent,
   testFormDefinitionWithNoQuestions,
   testFormDefinitionWithOneQuestionNoPageTitle,
   testFormDefinitionWithTwoQuestions
@@ -445,6 +446,28 @@ describe('Editor v2 questions routes', () => {
       '/library/my-form-slug/editor-v2/page/p1/questions?action=reorder&focus=up|q2'
     )
     expect(setPageSettings).not.toHaveBeenCalled()
+  })
+
+  test('GET - should not offer to copy a payment page', async () => {
+    jest.mocked(forms.get).mockResolvedValueOnce(testFormMetadata)
+    jest.mocked(forms.getDraftFormDefinition).mockResolvedValueOnce(
+      buildDefinition({
+        pages: [
+          buildQuestionPage({ id: 'p1', components: [buildPaymentComponent()] })
+        ]
+      })
+    )
+
+    const { container } = await renderResponse(server, {
+      method: 'get',
+      url: '/library/my-form-slug/editor-v2/page/p1/questions',
+      auth
+    })
+
+    expect(container.getByText('Page 1 overview')).toBeInTheDocument()
+    expect(
+      container.queryByRole('button', { name: 'Copy page' })
+    ).not.toBeInTheDocument()
   })
 
   test('POST - should redirect to copy confirmation when copy page selected', async () => {
