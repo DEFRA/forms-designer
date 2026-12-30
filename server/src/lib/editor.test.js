@@ -14,6 +14,7 @@ import {
   testFormDefinitionWithTwoQuestions
 } from '~/src/__stubs__/form-definition.js'
 import {
+  buildBoom409,
   createMockResponse,
   formsEndpoint,
   mockedDelJson,
@@ -1610,6 +1611,15 @@ describe('editor.js', () => {
         }
       )
       expect(result).toBe('new-page-id')
+    })
+
+    it('should pass on an error when the page title is already used', async () => {
+      const conflict = buildBoom409('Duplicate page path')
+      mockedPostJson.mockRejectedValueOnce(conflict)
+
+      await expect(
+        copyPage(formId, token, 'p1', 'Page one (copy)')
+      ).rejects.toBe(conflict)
     })
   })
 

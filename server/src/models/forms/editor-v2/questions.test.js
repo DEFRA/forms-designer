@@ -117,6 +117,47 @@ describe('editor-v2 - questions model', () => {
       expect(modelResult.fields.repeater).toBeDefined()
     })
 
+    describe('copy page button', () => {
+      /** @type {[string, Page][]} */
+      const copyablePages = [
+        ['question', buildQuestionPage({ id: pageId })],
+        ['repeater', buildRepeaterPage({ id: pageId })],
+        ['file upload', buildFileUploadPage({ id: pageId })]
+      ]
+
+      /** @type {[string, Page][]} */
+      const endPages = [
+        [
+          'payment',
+          buildQuestionPage({
+            id: pageId,
+            components: [buildPaymentComponent()]
+          })
+        ],
+        ['check answers', buildSummaryPage({ id: pageId })]
+      ]
+
+      it.each(copyablePages)('should show for a %s page', (_type, page) => {
+        const { showCopyButton } = questionsViewModel(
+          metadata,
+          buildDefinition({ pages: [page] }),
+          pageId,
+          emptyReorderDetails
+        )
+        expect(showCopyButton).toBe(true)
+      })
+
+      it.each(endPages)('should not show for a %s page', (_type, page) => {
+        const { showCopyButton } = questionsViewModel(
+          metadata,
+          buildDefinition({ pages: [page] }),
+          pageId,
+          emptyReorderDetails
+        )
+        expect(showCopyButton).toBe(false)
+      })
+    })
+
     describe('page condition integration', () => {
       it('should include page condition details when page has a condition', () => {
         const definition = buildDefinition({
@@ -608,5 +649,5 @@ describe('editor-v2 - questions model', () => {
 })
 
 /**
- * @import { ConditionWrapperV2 } from '@defra/forms-model'
+ * @import { ConditionWrapperV2, Page } from '@defra/forms-model'
  */

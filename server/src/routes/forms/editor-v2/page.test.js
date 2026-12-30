@@ -1,9 +1,11 @@
+import { Scopes } from '@defra/forms-model'
 import { StatusCodes } from 'http-status-codes'
 import Joi from 'joi'
 
 import { testFormDefinitionWithTwoPagesAndQuestions } from '~/src/__stubs__/form-definition.js'
 import { testFormMetadata } from '~/src/__stubs__/form-metadata.js'
 import { createServer } from '~/src/createServer.js'
+import { buildBoom409 } from '~/src/lib/__stubs__/editor.js'
 import { copyPage } from '~/src/lib/editor.js'
 import { addErrorsToSession } from '~/src/lib/error-helper.js'
 import * as forms from '~/src/lib/forms.js'
@@ -13,6 +15,20 @@ import { renderResponse } from '~/test/helpers/component-helpers.js'
 jest.mock('~/src/lib/forms.js')
 jest.mock('~/src/lib/error-helper.js')
 jest.mock('~/src/lib/editor.js')
+
+const copyConfirmationUrl =
+  '/library/my-form-slug/editor-v2/page/p2/copy-confirmation'
+
+/**
+ * The session cookie set by the response, so a follow-up request picks up the
+ * same session and with it anything flashed to the banner
+ * @param {ServerInjectResponse<string>} response
+ */
+function getCookie(response) {
+  const cookies = /** @type {string[]} */ (response.headers['set-cookie'] ?? [])
+
+  return cookies.map((cookie) => cookie.split(';')[0]).join('; ')
+}
 
 describe('Editor v2 page routes', () => {
   /** @type {Server} */
@@ -146,7 +162,10 @@ describe('Editor v2 page routes', () => {
       auth
     }
 
-    const { container, response } = await renderResponse(server, options)
+    const { container, document, response } = await renderResponse(
+      server,
+      options
+    )
 
     expect(response.statusCode).toBe(StatusCodes.OK)
     expect(
@@ -155,6 +174,13 @@ describe('Editor v2 page routes', () => {
     expect(
       container.getByRole('button', { name: 'Copy page' })
     ).toBeInTheDocument()
+    expect(container.getByRole('button', { name: 'Cancel' })).toHaveAttribute(
+      'href',
+      '/library/my-form-slug/editor-v2/page/p2/questions'
+    )
+    expect(document.querySelector('input[name="copyTitle"]')).toHaveValue(
+      'Page two (copy)'
+    )
   })
 
   test('POST copy-confirmation - should copy the page and redirect to the new page', async () => {
@@ -201,8 +227,80 @@ describe('Editor v2 page routes', () => {
     expect(statusCode).toBe(StatusCodes.BAD_REQUEST)
     expect(copyPage).not.toHaveBeenCalled()
   })
+
+  test.each([
+    { method: 'get' },
+    { method: 'post', payload: { copyTitle: 'Page two (copy)' } }
+  ])(
+    '$method copy-confirmation - should be forbidden without the form edit scope',
+    async (request) => {
+      const response = await server.inject({
+        ...request,
+        url: copyConfirmationUrl,
+        auth: {
+          ...auth,
+          credentials: { ...auth.credentials, scope: [Scopes.FormRead] }
+        }
+      })
+
+      expect(response.statusCode).toBe(StatusCodes.FORBIDDEN)
+      expect(copyPage).not.toHaveBeenCalled()
+    }
+  )
+
+  describe('after confirming a copy', () => {
+    const questionsUrl = '/library/my-form-slug/editor-v2/page/p2/questions'
+
+    beforeEach(() => {
+      jest.mocked(forms.get).mockResolvedValue(testFormMetadata)
+      jest
+        .mocked(forms.getDraftFormDefinition)
+        .mockResolvedValue(testFormDefinitionWithTwoPagesAndQuestions)
+    })
+
+    /**
+     * Confirms the copy, then opens the questions page in the same session
+     */
+    async function confirmCopyThenOpenPage() {
+      const { response } = await renderResponse(server, {
+        method: 'post',
+        url: copyConfirmationUrl,
+        auth,
+        payload: { copyTitle: 'Page two (copy)' }
+      })
+      const { container } = await renderResponse(server, {
+        method: 'get',
+        url: questionsUrl,
+        auth,
+        headers: { cookie: getCookie(response) }
+      })
+      return { response, container }
+    }
+
+    test('should show the page copied banner', async () => {
+      jest.mocked(copyPage).mockResolvedValueOnce('p2')
+
+      const { response, container } = await confirmCopyThenOpenPage()
+
+      expect(response.headers.location).toBe(questionsUrl)
+      expect(container.getByRole('alert')).toHaveTextContent('Page copied')
+    })
+
+    test('should not redirect or show the banner when the copy is refused', async () => {
+      jest
+        .mocked(copyPage)
+        .mockRejectedValueOnce(buildBoom409('Duplicate page path'))
+
+      const { response, container } = await confirmCopyThenOpenPage()
+
+      expect(response.statusCode).toBe(StatusCodes.CONFLICT)
+      expect(response.headers.location).toBeUndefined()
+      expect(container.getByText('Page 2 overview')).toBeInTheDocument()
+      expect(container.queryByRole('alert')).not.toBeInTheDocument()
+    })
+  })
 })
 
 /**
- * @import { Server } from '@hapi/hapi'
+ * @import { Server, ServerInjectResponse } from '@hapi/hapi'
  */
